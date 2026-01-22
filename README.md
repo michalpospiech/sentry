@@ -213,12 +213,12 @@ Only include options supported by `sentry/sentry` ([Sentry options](https://docs
 ## Versioning (SemVer)
 
 ### This package follows Semantic Versioning (SemVer) with an additional rule for PHP compatibility:
-- `MAJOR`
+- `**MAJOR**`
   - 1.x supports `PHP ^7.2`
   - 2.x supports `PHP ^8.1`
   - Major versions may also include breaking API changes.
-- `MINOR` — backward-compatible features.
-- `PATCH` — backward-compatible bug fixes.
+- `**MINOR**` — backward-compatible features.
+- `**PATCH**` — backward-compatible bug fixes.
 
 ### Ownership
 #### Owner
