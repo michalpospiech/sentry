@@ -225,4 +225,4 @@ Only include options supported by `sentry/sentry` ([Sentry options](https://docs
 💬 **Discord** `michalpospiech`
 
 #### Contributions
-Anyone can open a Pull Request. Please mention/tag michalpospiech in the PR so it gets reviewed.
+Anyone can open a Pull Request. Please mention/review `Michal Pospiech` in the PR so it gets reviewed.
