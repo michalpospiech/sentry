@@ -30,11 +30,11 @@ This repository is the core layer for non-Nette projects: it provides a single, 
 - [Ownership](#ownership)
 
 ## What this package provides
-* One unified `Bootstrap::init()` for web + CLI (non-Nette only).
-* Common, consistent tags and metadata (service, project, stack, PHP info).
-* Configuration via environment variables, with optional overrides in code.
-* Safe `context_provider` hook (never breaks reporting if it throws).
-* `flush()` helper for short-lived processes (CLI jobs, cron, workers).
+- One unified `Bootstrap::init()` for web + CLI (non-Nette only).
+- Common, consistent tags and metadata (service, project, stack, PHP info).
+- Configuration via environment variables, with optional overrides in code.
+- Safe `context_provider` hook (never breaks reporting if it throws).
+- `flush()` helper for short-lived processes (CLI jobs, cron, workers).
 
 If DSN is missing or Sentry is disabled, initialization becomes a safe no-op.
 
@@ -44,15 +44,15 @@ If DSN is missing or Sentry is disabled, initialization becomes a safe no-op.
 ## Required environment variables
 
 ### Minimum required:
-* `SENTRY_DSN` — DSN from Sentry project settings
+- `SENTRY_DSN` — DSN from Sentry project settings
 
 ### Recommended:
-* `SENTRY_ENABLED` — 1 / 0 (default: 1)
-* `APP_ENV` — production / staging / dev (fallback: SENTRY_ENVIRONMENT)
-* `SENTRY_SAMPLE_RATE` — error event sampling (0..1, default: 1.0)
-* `SENTRY_TRACES_SAMPLE_RATE` — tracing sampling (0..1, optional; enable only if you want performance monitoring)
-* `SENTRY_SEND_DEFAULT_PII` — true/false (default: false)
-* `APP_VERSION` or `BITBUCKET_COMMIT` — used for release autodetection
+- `SENTRY_ENABLED` — 1 / 0 (default: 1)
+- `APP_ENV` — production / staging / dev (fallback: SENTRY_ENVIRONMENT)
+- `SENTRY_SAMPLE_RATE` — error event sampling (0..1, default: 1.0)
+- `SENTRY_TRACES_SAMPLE_RATE` — tracing sampling (0..1, optional; enable only if you want performance monitoring)
+- `SENTRY_SEND_DEFAULT_PII` — true/false (default: false)
+- `APP_VERSION` or `BITBUCKET_COMMIT` — used for release autodetection
 
 ## Quick start
 
@@ -102,38 +102,38 @@ Bootstrap::flush(2);
 > `Bootstrap::init(array $config)` supports these keys:
 
 ### Identification tags (recommended)
-* `service (string)` — application/service name (recommended as required)
-* `project (string)` — project/module name (recommended)
-* `stack (string)` — app type (e.g., php, legacy, cli, worker)
+- `service (string)` — application/service name (recommended as required)
+- `project (string)` — project/module name (recommended)
+- `stack (string)` — app type (e.g., php, legacy, cli, worker)
 
 ### Sentry runtime control
-* `enabled (bool)` — explicit on/off (fallback: SENTRY_ENABLED)
-* `dsn (string)` — DSN override (fallback: SENTRY_DSN)
-* `environment (string)` — override (fallback: APP_ENV / SENTRY_ENVIRONMENT)
-* `release (string)` — override (fallback: autodetect)
-* `server_name (string)` — override (fallback: HOSTNAME / SENTRY_SERVER_NAME)
+- `enabled (bool)` — explicit on/off (fallback: SENTRY_ENABLED)
+- `dsn (string)` — DSN override (fallback: SENTRY_DSN)
+- `environment (string)` — override (fallback: APP_ENV / SENTRY_ENVIRONMENT)
+- `release (string)` — override (fallback: autodetect)
+- `server_name (string)` — override (fallback: HOSTNAME / SENTRY_SERVER_NAME)
 
 ### Sampling
-* `sample_rate (float 0..1)` — error event sampling (fallback: SENTRY_SAMPLE_RATE, default 1.0)
-* `traces_sample_rate (float 0..1)` — tracing sampling (fallback: SENTRY_TRACES_SAMPLE_RATE, optional)
+- `sample_rate (float 0..1)` — error event sampling (fallback: SENTRY_SAMPLE_RATE, default 1.0)
+- `traces_sample_rate (float 0..1)` — tracing sampling (fallback: SENTRY_TRACES_SAMPLE_RATE, optional)
 
 ### Privacy / PII
-* `send_default_pii (bool)` — whether PII is sent (default false)
-  * Recommendation: keep disabled by default and enable only when explicitly needed.
+- `send_default_pii (bool)` — whether PII is sent (default false)
+  - Recommendation: keep disabled by default and enable only when explicitly needed.
 
 ### Ignoring exceptions
-* `ignore_exceptions (array)` — exception classes to ignore
+- `ignore_exceptions (array)` — exception classes to ignore
 
 ### Sanitization / filtering
-* `redact_keys (string[])` — keys to mask in request data (password, token, authorization, etc.)
-* `drop_environments (string[])` — environments where events should be dropped (e.g., `['dev']`)
+- `redact_keys (string[])` — keys to mask in request data (password, token, authorization, etc.)
+- `drop_environments (string[])` — environments where events should be dropped (e.g., `['dev']`)
 
 ### Advanced SDK options (use carefully)
-* `options (array)` — raw merge into Sentry SDK options - [Sentry docs - options](https://docs.sentry.io/platforms/php/configuration/options/)
-	* ⚠️ Use only keys that `sentry/sentry` supports.
+- `options (array)` — raw merge into Sentry SDK options - [Sentry docs - options](https://docs.sentry.io/platforms/php/configuration/options/)
+	- ⚠️ Use only keys that `sentry/sentry` supports.
 
 ### Context hook
-* `context_provider (callable)` — receives `Sentry\State\Scope` to enrich tags/extras
+- `context_provider (callable)` — receives `Sentry\State\Scope` to enrich tags/extras
 
 ### Example:
 
@@ -176,11 +176,11 @@ Bootstrap::flush(2);
 Use in CLI / workers / anything that may terminate quickly.
 
 ## Recommended company tag standard
-* `service` — service/application name (required)
-* `project` — project/module name
-* `stack` — php / legacy / cli / worker
-* `environment` — production / staging / dev
-* `release` — commit hash / version identifier
+- `service` — service/application name (required)
+- `project` — project/module name
+- `stack` — php / legacy / cli / worker
+- `environment` — production / staging / dev
+- `release` — commit hash / version identifier
 
 ## Nette projects: do not use this package
 
@@ -191,10 +191,10 @@ Use in CLI / workers / anything that may terminate quickly.
 ### Nothing is being sent
 
 #### Check:
-* `SENTRY_DSN` is set and non-empty
-* `SENTRY_ENABLED` is not 0
-* you are not in an environment listed in drop_environments
-* for CLI jobs, you call `Bootstrap::flush()`
+- `SENTRY_DSN` is set and non-empty
+- `SENTRY_ENABLED` is not 0
+- you are not in an environment listed in drop_environments
+- for CLI jobs, you call `Bootstrap::flush()`
 
 ### I need a specific Sentry SDK option
 
@@ -213,12 +213,12 @@ Only include options supported by `sentry/sentry` ([Sentry options](https://docs
 ## Versioning (SemVer)
 
 ### This package follows Semantic Versioning (SemVer) with an additional rule for PHP compatibility:
-* `MAJOR`
-  * 1.x supports `PHP ^7.2`
-  * 2.x supports `PHP ^8.1`
-  * Major versions may also include breaking API changes.
-* `MINOR` — backward-compatible features.
-* `PATCH` — backward-compatible bug fixes.
+- `MAJOR`
+  - 1.x supports `PHP ^7.2`
+  - 2.x supports `PHP ^8.1`
+  - Major versions may also include breaking API changes.
+- `MINOR` — backward-compatible features.
+- `PATCH` — backward-compatible bug fixes.
 
 ### Ownership
 #### Owner
