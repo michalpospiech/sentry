@@ -1,0 +1,38 @@
+{
+	"name": "esportscz/sentry",
+	"version": "1.0.0",
+	"type": "library",
+	"authors": [
+		{
+			"name": "Michal Pospiech",
+			"email": "michal@pospiech.cz"
+		}
+	],
+	"scripts": {
+		"cache": "rm -rf temp && mkdir -m 775 temp && touch temp/.gitkeep",
+		"check:phpstan": "vendor/bin/phpstan analyse -c phpstan.neon",
+		"check:phpcs": "vendor/bin/phpcs --standard=phpcs.xml src",
+		"check:phpcbf": "vendor/bin/phpcbf --standard=phpcs.xml src",
+		"check:tests": "vendor/bin/tester tests -s"
+	},
+	"config": {
+		"sort-packages": true,
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		}
+	},
+	"autoload": {
+		"psr-4": {
+			"eSportsCZ\\Sentry\\": "src/"
+		}
+	},
+	"require": {
+		"php": "^7.2 || ^8.0",
+		"sentry/sentry": "^4.0"
+	},
+	"require-dev": {
+		"nette/tester": "^2.4",
+		"orisai/coding-standard": "^3.0",
+		"phpstan/phpstan": "^1.0"
+	}
+}

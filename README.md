@@ -1,0 +1,228 @@
+# eSportsCZ Sentry Core
+
+Internal package that standardizes Sentry initialization and baseline configuration across company projects that are NOT running on the Nette framework (plain PHP apps, legacy codebases, CLI scripts, cron jobs, workers, custom apps).
+
+This repository is the core layer for non-Nette projects: it provides a single, safe Bootstrap::init() entrypoint, consistent tagging, sensible defaults, and basic data sanitization.
+
+> ⚠️ **Important:** If your project uses Nette, do not use this package directly. Use the dedicated Nette integration package ([esports/sentry-nette](https://bitbucket.org/esportscz/sentry-nette)) which wires Sentry via DI/NEON/Tracy in the Nette-idiomatic way.
+
+## Table of Contents
+- [What this package provides](#what-this-package-provides)
+- [Installation](#installation)
+- [Required environment variables](#required-environment-variables)
+- [Quick start](#quick-start)
+	- [Web apps (plain PHP / non-Nette)](#web-apps-plain-php--non-nette)
+	- [CLI jobs / cron (always use flush)](#cli-jobs--cron-always-use-flush)
+- [Configuration reference](#configuration-reference)
+	- [Identification tags](#identification-tags-recommended)
+	- [Sentry runtime control](#sentry-runtime-control)
+	- [Sampling](#sampling)
+	- [Privacy / PII](#privacy--pii)
+	- [Ignoring exceptions](#ignoring-exceptions)
+	- [Sanitization / filtering](#sanitization--filtering)
+	- [Advanced SDK options](#advanced-sdk-options-use-carefully)
+	- [Context hook](#context-hook)
+- [Helper methods](#helper-methods)
+- [Recommended company tag standard](#recommended-company-tag-standard)
+- [Nette projects](#nette-projects-do-not-use-this-package)
+- [Troubleshooting](#troubleshooting)
+- [Versioning (SemVer)](#versioning-semver)
+- [Ownership](#ownership)
+
+## What this package provides
+* One unified `Bootstrap::init()` for web + CLI (non-Nette only).
+* Common, consistent tags and metadata (service, project, stack, PHP info).
+* Configuration via environment variables, with optional overrides in code.
+* Safe `context_provider` hook (never breaks reporting if it throws).
+* `flush()` helper for short-lived processes (CLI jobs, cron, workers).
+
+If DSN is missing or Sentry is disabled, initialization becomes a safe no-op.
+
+## Installation
+`composer require esports/sentry`
+
+## Required environment variables
+
+### Minimum required:
+* `SENTRY_DSN` — DSN from Sentry project settings
+
+### Recommended:
+* `SENTRY_ENABLED` — 1 / 0 (default: 1)
+* `APP_ENV` — production / staging / dev (fallback: SENTRY_ENVIRONMENT)
+* `SENTRY_SAMPLE_RATE` — error event sampling (0..1, default: 1.0)
+* `SENTRY_TRACES_SAMPLE_RATE` — tracing sampling (0..1, optional; enable only if you want performance monitoring)
+* `SENTRY_SEND_DEFAULT_PII` — true/false (default: false)
+* `APP_VERSION` or `BITBUCKET_COMMIT` — used for release autodetection
+
+## Quick start
+
+### Web apps (plain PHP / non-Nette)
+
+Initialize as early as possible (e.g., public/index.php, bootstrap.php):
+
+```php
+use eSportsCZ\Sentry\Bootstrap;
+
+require __DIR__ . '/../vendor/autoload.php';
+
+Bootstrap::init([
+	'service' => 'my-service', // recommended as company standard (treat as required)
+	'project' => 'my-project', // recommended
+	'stack'   => 'php',        // e.g. "php", "legacy", "cli", "worker"
+]);
+```
+
+If `SENTRY_DSN` is missing or `SENTRY_ENABLED=0`, `init()` returns `null` and does nothing.
+
+### CLI jobs / cron (always use flush)
+
+Short-lived processes can exit before Sentry sends events. Always flush:
+
+```php
+use eSportsCZ\Sentry\Bootstrap;
+
+Bootstrap::init([
+	'service' => 'my-service',
+	'stack'   => 'cli',
+]);
+
+try {
+	// job logic...
+} catch (\Throwable $e) {
+	\Sentry\captureException($e);
+	Bootstrap::flush(2);
+	throw $e;
+}
+
+Bootstrap::flush(2);
+```
+
+## Configuration reference
+
+> `Bootstrap::init(array $config)` supports these keys:
+
+### Identification tags (recommended)
+* `service (string)` — application/service name (recommended as required)
+* `project (string)` — project/module name (recommended)
+* `stack (string)` — app type (e.g., php, legacy, cli, worker)
+
+### Sentry runtime control
+* `enabled (bool)` — explicit on/off (fallback: SENTRY_ENABLED)
+* `dsn (string)` — DSN override (fallback: SENTRY_DSN)
+* `environment (string)` — override (fallback: APP_ENV / SENTRY_ENVIRONMENT)
+* `release (string)` — override (fallback: autodetect)
+* `server_name (string)` — override (fallback: HOSTNAME / SENTRY_SERVER_NAME)
+
+### Sampling
+* `sample_rate (float 0..1)` — error event sampling (fallback: SENTRY_SAMPLE_RATE, default 1.0)
+* `traces_sample_rate (float 0..1)` — tracing sampling (fallback: SENTRY_TRACES_SAMPLE_RATE, optional)
+
+### Privacy / PII
+* `send_default_pii (bool)` — whether PII is sent (default false)
+  * Recommendation: keep disabled by default and enable only when explicitly needed.
+
+### Ignoring exceptions
+* `ignore_exceptions (array)` — exception classes to ignore
+
+### Sanitization / filtering
+* `redact_keys (string[])` — keys to mask in request data (password, token, authorization, etc.)
+* `drop_environments (string[])` — environments where events should be dropped (e.g., `['dev']`)
+
+### Advanced SDK options (use carefully)
+* `options (array)` — raw merge into Sentry SDK options - [Sentry docs - options](https://docs.sentry.io/platforms/php/configuration/options/)
+	* ⚠️ Use only keys that `sentry/sentry` supports.
+
+### Context hook
+* `context_provider (callable)` — receives `Sentry\State\Scope` to enrich tags/extras
+
+### Example:
+
+```php
+Bootstrap::init([
+	'service' => 'my-service',
+	'context_provider' => function (\Sentry\State\Scope $scope): void {
+		$scope->setTag('workspace_id', '123');
+		$scope->setExtra('request_id', 'abc-xyz');
+	},
+]);
+```
+
+If context_provider throws, it is swallowed to ensure error reporting is never blocked.
+
+## Helper methods
+
+### Set user
+
+```php
+Bootstrap::setUser([
+	'id' => '123',
+	'email' => 'user@example.com',
+]);
+```
+
+Only use this when PII is allowed (send_default_pii=true) and you have the proper legal/security justification.
+
+### Add a tag
+
+```php
+Bootstrap::tag('request_id', 'abc-123');
+```
+
+### Flush events
+
+```php
+Bootstrap::flush(2);
+```
+Use in CLI / workers / anything that may terminate quickly.
+
+## Recommended company tag standard
+* `service` — service/application name (required)
+* `project` — project/module name
+* `stack` — php / legacy / cli / worker
+* `environment` — production / staging / dev
+* `release` — commit hash / version identifier
+
+## Nette projects: do not use this package
+
+> ⚠️ If your application runs on Nette, use the dedicated Nette integration package ([esports/sentry-nette](https://bitbucket.org/esportscz/sentry-nette)). It will initialize Sentry via Nette DI and integrate properly with Tracy.
+
+## Troubleshooting
+
+### Nothing is being sent
+
+#### Check:
+* `SENTRY_DSN` is set and non-empty
+* `SENTRY_ENABLED` is not 0
+* you are not in an environment listed in drop_environments
+* for CLI jobs, you call `Bootstrap::flush()`
+
+### I need a specific Sentry SDK option
+
+#### Use the options key:
+
+```php
+Bootstrap::init([
+	'service' => 'my-service',
+	'options' => [
+		'max_breadcrumbs' => 50,
+	],
+]);
+```
+Only include options supported by `sentry/sentry` ([Sentry options](https://docs.sentry.io/platforms/php/configuration/options/)).
+
+## Versioning (SemVer)
+
+### This package follows Semantic Versioning (SemVer) with an additional rule for PHP compatibility:
+* `MAJOR`
+  * 1.x supports `PHP ^7.2`
+  * 2.x supports `PHP ^8.1`
+  * Major versions may also include breaking API changes.
+* `MINOR` — backward-compatible features.
+* `PATCH` — backward-compatible bug fixes.
+
+### Ownership
+#### Owner
+💬 **Discord** `michalpospiech`
+
+#### Contributions
+Anyone can open a Pull Request. Please mention/tag michalpospiech in the PR so it gets reviewed.

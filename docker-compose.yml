@@ -1,0 +1,8 @@
+version: "3"
+services:
+    server:
+        build: .
+        container_name: esports-sentry
+        tty: true
+        volumes:
+            - ./:/srv
