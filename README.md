@@ -88,8 +88,8 @@ This is the safest and most consistent setup for local development, CI, and prod
 ```sh
 /auth.json
 ```
-- ✅ Best for: `local dev` + `servers` (you can deploy the file via secrets)
-- ✅ Keeps credentials out of repository
+- [x] Best for: `local dev` + `servers` (you can deploy the file via secrets)
+- [x] Keeps credentials out of repository
 
 Then run Composer normally:
 ```shell
@@ -119,8 +119,8 @@ Then run Composer normally:
 composer install --no-interaction --prefer-dist
 ```
 
-- ✅ Best for: CI/CD pipelines, Kubernetes, deploy systems with secrets
-- ✅ No files needed
+- [x] Best for: CI/CD pipelines, Kubernetes, deploy systems with secrets
+- [x] No files needed
 
 #### Option C: global Composer auth on the server
 Run once on the server (stores credentials in Composer’s global auth file):
@@ -132,8 +132,8 @@ Then:
 ```sh
 composer install --no-interaction --prefer-dist
 ```
-- ✅ Best for: long-lived servers
-- ⚠️ Remember to rotate token if needed
+- [x] Best for: long-lived servers
+- [ ] Remember to rotate token if needed
 
 ### Step 3 — Configure composer.json repositories (required for private VCS packages)
 Because this package is hosted in a private Bitbucket repository, you must add a VCS repository entry.
