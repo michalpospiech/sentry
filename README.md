@@ -89,8 +89,8 @@ This is the safest and most consistent setup for local development, CI, and prod
 /auth.json
 ```
 
-- [x] Best for: `local dev` + `servers` (you can deploy the file via secrets)
-- [x] Keeps credentials out of repository
+- ✅ Best for: `local dev` + `servers` (you can deploy the file via secrets)
+- ✅ Keeps credentials out of repository
 
 Then run Composer normally:
 ```shell
@@ -134,8 +134,8 @@ Then:
 composer install --no-interaction --prefer-dist
 ```
 
-- [x] Best for: long-lived servers
-- [ ] Remember to rotate token if needed
+- ✅ Best for: long-lived servers
+- ⚠️ Remember to rotate token if needed
 
 ### Step 3 — Configure composer.json repositories (required for private VCS packages)
 Because this package is hosted in a private Bitbucket repository, you must add a VCS repository entry.
