@@ -88,6 +88,7 @@ This is the safest and most consistent setup for local development, CI, and prod
 ```sh
 /auth.json
 ```
+
 - [x] Best for: `local dev` + `servers` (you can deploy the file via secrets)
 - [x] Keeps credentials out of repository
 
@@ -119,8 +120,8 @@ Then run Composer normally:
 composer install --no-interaction --prefer-dist
 ```
 
-- [x] Best for: CI/CD pipelines, Kubernetes, deploy systems with secrets
-- [x] No files needed
+- ✅ Best for: CI/CD pipelines, Kubernetes, deploy systems with secrets
+- ✅ No files needed
 
 #### Option C: global Composer auth on the server
 Run once on the server (stores credentials in Composer’s global auth file):
@@ -132,6 +133,7 @@ Then:
 ```sh
 composer install --no-interaction --prefer-dist
 ```
+
 - [x] Best for: long-lived servers
 - [ ] Remember to rotate token if needed
 
