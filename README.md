@@ -4,7 +4,7 @@ Internal package that standardizes Sentry initialization and baseline configurat
 
 This repository is the core layer for non-Nette projects: it provides a single, safe Bootstrap::init() entrypoint, consistent tagging, sensible defaults, and basic data sanitization.
 
-> ⚠️ **Important:** If your project uses Nette, do not use this package directly. Use the dedicated Nette integration package ([esports/sentry-nette](https://bitbucket.org/esportscz/sentry-nette)) which wires Sentry via DI/NEON/Tracy in the Nette-idiomatic way.
+> ⚠️ **Important:** If your project uses Nette, do not use this package directly. Use the dedicated Nette integration package ([esportscz/sentry-nette](https://bitbucket.org/esportscz/sentry-nette)) which wires Sentry via DI/NEON/Tracy in the Nette-idiomatic way.
 
 ## Table of Contents
 - [What this package provides](#markdown-header-what-this-package-provides)
@@ -301,7 +301,7 @@ Use in CLI / workers / anything that may terminate quickly.
 
 ## Nette projects: do not use this package
 
-> ⚠️ If your application runs on Nette, use the dedicated Nette integration package ([esports/sentry-nette](https://bitbucket.org/esportscz/sentry-nette)). It will initialize Sentry via Nette DI and integrate properly with Tracy.
+> ⚠️ If your application runs on Nette, use the dedicated Nette integration package ([esportscz/sentry-nette](https://bitbucket.org/esportscz/sentry-nette)). It will initialize Sentry via Nette DI and integrate properly with Tracy.
 
 ## Troubleshooting
 
