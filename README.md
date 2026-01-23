@@ -92,11 +92,6 @@ This is the safest and most consistent setup for local development, CI, and prod
 - ✅ Best for: `local dev` + `servers` (you can deploy the file via secrets)
 - ✅ Keeps credentials out of repository
 
-Then run Composer normally:
-```shell
-composer install --no-interaction --prefer-dist
-```
-
 ##### Recommended because:
 - it works the same on developer machines and servers
 - it keeps credentials out of git by design
@@ -114,10 +109,6 @@ export COMPOSER_AUTH='{
     }
   }
 }'
-```
-Then run Composer normally:
-```shell
-composer install --no-interaction --prefer-dist
 ```
 
 - ✅ Best for: CI/CD pipelines, Kubernetes, deploy systems with secrets
