@@ -51,7 +51,7 @@ final class Config
 		$serverName = self::pick(
 			$config,
 			'server_name',
-			self::env('HOSTNAME', self::env('SENTRY_SERVER_NAME'))
+			self::env('HOSTNAME', self::env('SENTRY_SERVER_NAME', $_SERVER['SERVER_NAME'] ?? ''))
 		);
 
 		//sampling
