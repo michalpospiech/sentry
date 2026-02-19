@@ -1,0 +1,118 @@
+# Bitbucket Pipelines — esportscz/sentry
+#
+# Pull requests:
+#   1. Version bump check — blocks merge if composer.json version is unchanged
+#   2. PHPStan + Coding Standard + Tests in parallel
+#
+# Push to master (after merge):
+#   1. PHPStan + Coding Standard + Tests in parallel
+#   2. Tag the release with the version from composer.json (e.g. v1.0.2)
+#
+# Required setup (Repository settings → Pipelines → SSH keys):
+#   Generate an SSH key pair and add the public key as an Access Key with write permission.
+#   This is needed for the "Tag release" step to push the tag to the remote.
+#
+# PHP version: pinned to 7.2 — the minimum supported version of this package.
+# Testing on the lowest supported version is the strictest backwards-compatibility check.
+# PHPStan (phpstan.neon) separately targets PHP 8.4 to cover the upper end statically.
+#
+# Image strategy:
+#   php:7.2-cli     — PHP quality steps (PHPStan, PHPCS, Tests)
+#   composer:2      — git-dependent steps (version check, tag release); includes php + git + curl
+
+image: php:7.2-cli
+
+definitions:
+  caches:
+    composer: ~/.composer/cache
+
+  steps:
+    - step: &phpstan
+        name: PHPStan
+        caches:
+          - composer
+        script:
+          - sed -i 's|deb.debian.org|archive.debian.org|g' /etc/apt/sources.list && sed -i 's|security.debian.org|archive.debian.org|g' /etc/apt/sources.list && echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99no-check-valid-until
+          - apt-get update && apt-get install -y --no-install-recommends git unzip libzip-dev
+          - docker-php-ext-install zip
+          - export COMPOSER_ALLOW_SUPERUSER=1
+          - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+          - composer install --no-interaction --prefer-dist --no-progress
+          - composer cache
+          - composer check:phpstan
+
+    - step: &phpcs
+        name: Coding Standard
+        caches:
+          - composer
+        script:
+          - sed -i 's|deb.debian.org|archive.debian.org|g' /etc/apt/sources.list && sed -i 's|security.debian.org|archive.debian.org|g' /etc/apt/sources.list && echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99no-check-valid-until
+          - apt-get update && apt-get install -y --no-install-recommends git unzip libzip-dev
+          - docker-php-ext-install zip
+          - export COMPOSER_ALLOW_SUPERUSER=1
+          - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+          - composer install --no-interaction --prefer-dist --no-progress
+          - composer cache
+          - composer check:phpcs
+
+    - step: &tests
+        name: Tests
+        caches:
+          - composer
+        script:
+          - sed -i 's|deb.debian.org|archive.debian.org|g' /etc/apt/sources.list && sed -i 's|security.debian.org|archive.debian.org|g' /etc/apt/sources.list && echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99no-check-valid-until
+          - apt-get update && apt-get install -y --no-install-recommends git unzip libzip-dev
+          - docker-php-ext-install zip
+          - export COMPOSER_ALLOW_SUPERUSER=1
+          - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+          - composer install --no-interaction --prefer-dist --no-progress
+          - composer check:tests
+
+pipelines:
+
+  pull-requests:
+    '**':
+      - step:
+          name: Version bump required
+          image: composer:2
+          script:
+            - DEST="${BITBUCKET_PR_DESTINATION_BRANCH:-master}"
+            - git fetch origin "$DEST"
+            - CURRENT=$(php -r "echo json_decode(file_get_contents('composer.json'))->version;")
+            - BASE=$(git show "origin/${DEST}:composer.json" | php -r "echo json_decode(stream_get_contents(STDIN))->version;")
+            - |
+              if [ "$CURRENT" = "$BASE" ]; then
+                echo "------------------------------------------------------------"
+                echo "ERROR: composer.json version has not been bumped."
+                echo "Current and base version are both: $CURRENT"
+                echo "Bump the version in composer.json before merging."
+                echo "------------------------------------------------------------"
+                exit 1
+              fi
+              echo "Version OK: $BASE → $CURRENT"
+      - parallel:
+          - step: *phpstan
+          - step: *phpcs
+          - step: *tests
+
+  branches:
+    master:
+      - parallel:
+          - step: *phpstan
+          - step: *phpcs
+          - step: *tests
+      - step:
+          name: Tag release
+          image: composer:2
+          script:
+            - VERSION=$(php -r "echo json_decode(file_get_contents('composer.json'))->version;")
+            - echo "Creating tag v${VERSION}"
+            - git config user.email "pipelines@bitbucket.org"
+            - git config user.name "Bitbucket Pipelines"
+            - |
+              if git ls-remote --tags origin | grep -q "refs/tags/v${VERSION}$"; then
+                echo "Tag v${VERSION} already exists — skipping."
+                exit 0
+              fi
+            - git tag "v${VERSION}"
+            - git push origin "v${VERSION}"

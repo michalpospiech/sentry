@@ -26,14 +26,14 @@ class ConfigTest extends Tester\TestCase
 		Tester\Assert::same([], $options);
 	}
 
-	public function basicOptions(): void
+	public function testBasicOptions(): void
 	{
 		self::clearEnv();
 		putenv('SENTRY_ENABLED=1');
 		putenv('SENTRY_DSN=https://examplePublicKey@o0.ingest.sentry.io/0');
 		putenv('APP_ENV=staging');
 		putenv('SENTRY_SAMPLE_RATE=0.25');
-		putenv('SENTRY_TRACES_SAMPLE_RATE=0'); // explicitně
+		putenv('SENTRY_TRACES_SAMPLE_RATE=0');
 		putenv('SENTRY_SEND_DEFAULT_PII=true');
 		putenv('BITBUCKET_COMMIT=abc123');
 		putenv('HOSTNAME=my-host');

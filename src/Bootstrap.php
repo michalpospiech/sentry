@@ -7,8 +7,12 @@ use Throwable;
 use function array_key_exists;
 use function call_user_func;
 use function count;
+use function function_exists;
+use function getenv;
+use function ini_get;
 use function is_callable;
 use function is_string;
+use function register_shutdown_function;
 use function strlen;
 use function trim;
 use const PHP_SAPI;
@@ -60,6 +64,16 @@ final class Bootstrap
 			$scope->setTag('php.version', PHP_VERSION);
 			$scope->setTag('sapi', PHP_SAPI);
 
+			$gitCommit = self::resolveGitCommit();
+			if ($gitCommit !== null) {
+				$scope->setTag('git.commit', $gitCommit);
+			}
+
+			$memoryLimit = ini_get('memory_limit');
+			if (is_string($memoryLimit) && strlen($memoryLimit) > 0) {
+				$scope->setTag('php.memory_limit', $memoryLimit);
+			}
+
 			if (self::validateTag($config, 'environment')) {
 				$scope->setTag('environment', $options['environment']);
 			}
@@ -80,6 +94,16 @@ final class Bootstrap
 				}
 			}
 		});
+
+		if (!array_key_exists('async_flush', $config) || $config['async_flush'] === true) {
+			register_shutdown_function(static function (): void {
+				if (function_exists('fastcgi_finish_request')) {
+					fastcgi_finish_request();
+				}
+
+				self::flush(5);
+			});
+		}
 
 		return Sentry\SentrySdk::getCurrentHub();
 	}
@@ -115,7 +139,6 @@ final class Bootstrap
 
 	/**
 	 * @param array<string, mixed> $config
-	 * @param "string" $type
 	 */
 	public static function validateTag(array $config, string $key, string $type = 'string'): bool
 	{
@@ -125,6 +148,18 @@ final class Bootstrap
 			default:
 				return false;
 		}
+	}
+
+	private static function resolveGitCommit(): ?string
+	{
+		foreach (['BITBUCKET_COMMIT', 'GIT_COMMIT', 'CI_COMMIT_SHA'] as $var) {
+			$v = getenv($var);
+			if (is_string($v) && strlen(trim($v)) > 0) {
+				return trim($v);
+			}
+		}
+
+		return null;
 	}
 
 	public static function flush(int $timeoutSeconds = 2): void

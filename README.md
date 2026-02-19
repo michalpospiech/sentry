@@ -2,7 +2,7 @@
 
 Internal package that standardizes Sentry initialization and baseline configuration across company projects that are NOT running on the Nette framework (plain PHP apps, legacy codebases, CLI scripts, cron jobs, workers, custom apps).
 
-This repository is the core layer for non-Nette projects: it provides a single, safe Bootstrap::init() entrypoint, consistent tagging, sensible defaults, and basic data sanitization.
+**Requires:** PHP `^7.2 || ^8.0` (tested up to PHP 8.4) · `sentry/sentry ^4.0`
 
 > ⚠️ **Important:** If your project uses Nette, do not use this package directly. Use the dedicated Nette integration package ([esportscz/sentry-nette](https://bitbucket.org/esportscz/sentry-nette)) which wires Sentry via DI/NEON/Tracy in the Nette-idiomatic way.
 
@@ -31,7 +31,8 @@ This repository is the core layer for non-Nette projects: it provides a single, 
 
 ## What this package provides
 - One unified `Bootstrap::init()` for web + CLI (non-Nette only).
-- Common, consistent tags and metadata (service, project, stack, PHP info).
+- Common, consistent tags and metadata (service, project, stack, PHP info, git commit, memory limit).
+- **Non-blocking async flush by default** — on PHP-FPM the HTTP response is sent before Sentry flushes, so errors never add latency to the user-facing request.
 - Configuration via environment variables, with optional overrides in code.
 - Safe `context_provider` hook (never breaks reporting if it throws).
 - `flush()` helper for short-lived processes (CLI jobs, cron, workers).
@@ -209,6 +210,16 @@ Bootstrap::flush(2);
 
 > `Bootstrap::init(array $config)` supports these keys:
 
+### Automatically set tags
+These tags are set on every event without any configuration:
+
+| Tag | Value |
+| --- | --- |
+| `php.version` | PHP version string |
+| `sapi` | PHP SAPI (fpm-fcgi, cli, …) |
+| `php.memory_limit` | Value of `memory_limit` from php.ini |
+| `git.commit` | First non-empty value from `BITBUCKET_COMMIT` → `GIT_COMMIT` → `CI_COMMIT_SHA`; omitted if none is set |
+
 ### Identification tags (recommended)
 - `service (string)` — application/service name (recommended as required)
 - `project (string)` — project/module name (recommended)
@@ -220,6 +231,10 @@ Bootstrap::flush(2);
 - `environment (string)` — override (fallback: APP_ENV / SENTRY_ENVIRONMENT)
 - `release (string)` — override (fallback: autodetect)
 - `server_name (string)` — override (fallback: HOSTNAME / SENTRY_SERVER_NAME)
+- `async_flush (bool)` — send HTTP response before flushing to Sentry (default: **true**)
+  - On PHP-FPM: calls `fastcgi_finish_request()` in a shutdown handler so errors never add latency to the user-facing request.
+  - On CLI: shutdown handler runs normally after the script exits — no effect on behavior.
+  - Set to `false` only if you need synchronous flushing (e.g. custom shutdown order).
 
 ### Sampling
 - `sample_rate (float 0..1)` — error event sampling (fallback: SENTRY_SAMPLE_RATE, default 1.0)
@@ -320,13 +335,9 @@ Only include options supported by `sentry/sentry` ([Sentry options](https://docs
 
 ## Versioning (SemVer)
 
-### This package follows Semantic Versioning (SemVer) with an additional rule for PHP compatibility:
-- **MAJOR**
-  - 1.x supports `PHP ^7.2`
-  - 2.x supports `PHP ^8.1`
-  - Major versions may also include breaking API changes.
-- **MINOR** — backward-compatible features.
-- **PATCH** — backward-compatible bug fixes.
+- **MAJOR** — breaking API changes and/or a PHP version bump
+- **MINOR** — backward-compatible features
+- **PATCH** — backward-compatible bug fixes
 
 ### Ownership
 #### Owner
