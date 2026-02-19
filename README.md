@@ -162,6 +162,8 @@ If you get authentication errors, re-check Step 2 (auth.json / COMPOSER_AUTH / g
 - `SENTRY_TRACES_SAMPLE_RATE` — tracing sampling (0..1, optional; enable only if you want performance monitoring)
 - `SENTRY_SEND_DEFAULT_PII` — true/false (default: false)
 - `APP_VERSION` or `BITBUCKET_COMMIT` — used for release autodetection
+- `SENTRY_HTTP_TIMEOUT` — total HTTP request timeout in seconds (default: 5)
+- `SENTRY_HTTP_CONNECT_TIMEOUT` — TCP connection timeout in seconds (default: 2)
 
 ## Quick start
 
@@ -235,6 +237,10 @@ These tags are set on every event without any configuration:
   - On PHP-FPM: calls `fastcgi_finish_request()` in a shutdown handler so errors never add latency to the user-facing request.
   - On CLI: shutdown handler runs normally after the script exits — no effect on behavior.
   - Set to `false` only if you need synchronous flushing (e.g. custom shutdown order).
+- `flush_timeout (int)` — seconds the shutdown handler waits for Sentry to deliver queued events (default: **2**)
+  - Lower values free PHP-FPM workers faster when the Sentry endpoint is slow or rate-limiting. Some events may be dropped if the endpoint is too slow.
+- `http_connect_timeout (int)` — TCP connect timeout in seconds (fallback: SENTRY_HTTP_CONNECT_TIMEOUT, default: **2**)
+- `http_timeout (int)` — total HTTP request timeout in seconds (fallback: SENTRY_HTTP_TIMEOUT, default: **5**)
 
 ### Sampling
 - `sample_rate (float 0..1)` — error event sampling (fallback: SENTRY_SAMPLE_RATE, default 1.0)
@@ -318,6 +324,33 @@ Use in CLI / workers / anything that may terminate quickly.
 - `SENTRY_ENABLED` is not 0
 - you are not in an environment listed in drop_environments
 - for CLI jobs, you call `Bootstrap::flush()`
+
+### Server saturation / PHP-FPM workers occupied by error reporting
+
+If your Sentry/GlitchTip endpoint is slow, overloaded, or rate-limiting requests, PHP-FPM workers can be occupied by the post-response flush even though the HTTP response was already sent via `async_flush`. Tune these knobs:
+
+```php
+Bootstrap::init([
+    'service'         => 'my-service',
+    // Drop to 1 s: fail fast if GlitchTip can't accept a connection
+    'http_connect_timeout' => 1,
+    // Drop to 3 s: give up on slow responses sooner
+    'http_timeout'         => 3,
+    // Give up flushing after 2 s — workers are freed quickly even under load
+    'flush_timeout'        => 2,
+    // Only send 20 % of errors — reduces volume to Sentry/GlitchTip
+    'sample_rate'          => 0.2,
+]);
+```
+
+Or via environment variables (no code change required):
+```sh
+SENTRY_HTTP_CONNECT_TIMEOUT=1
+SENTRY_HTTP_TIMEOUT=3
+SENTRY_SAMPLE_RATE=0.2
+```
+
+> **Note:** `flush_timeout` is not an SDK option and cannot be set via env var — set it in `Bootstrap::init()`.
 
 ### I need a specific Sentry SDK option
 

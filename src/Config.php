@@ -98,6 +98,17 @@ final class Config
 			// Keep payload sizes sane
 			'max_value_length' => (int) self::pick($config, 'max_value_length', 1024),
 
+			// HTTP transport timeouts — short defaults so PHP workers do not stall
+			// when Sentry/GlitchTip is slow, overloaded, or rate-limiting.
+			// Connection timeout: how long to wait to open the TCP socket.
+			// Request timeout: total time allowed from connect to last byte received.
+			'http_connect_timeout' => (int) self::pick(
+				$config,
+				'http_connect_timeout',
+				self::envInt('SENTRY_HTTP_CONNECT_TIMEOUT', 2)
+			),
+			'http_timeout' => (int) self::pick($config, 'http_timeout', self::envInt('SENTRY_HTTP_TIMEOUT', 5)),
+
 			// Hook to sanitize / drop events
 			'before_send' => self::buildBeforeSend($config),
 		];
@@ -300,6 +311,16 @@ final class Config
 		}
 
 		return (float) $v;
+	}
+
+	private static function envInt(string $key, ?int $default = null): ?int
+	{
+		$v = self::env($key);
+		if ($v === null) {
+			return $default;
+		}
+
+		return (int) $v;
 	}
 
 	/**

@@ -106,13 +106,13 @@ pipelines:
           image: composer:2
           script:
             - VERSION=$(php -r "echo json_decode(file_get_contents('composer.json'))->version;")
-            - echo "Creating tag v${VERSION}"
+            - echo "Creating tag ${VERSION}"
             - git config user.email "pipelines@bitbucket.org"
             - git config user.name "Bitbucket Pipelines"
             - |
-              if git ls-remote --tags origin | grep -q "refs/tags/v${VERSION}$"; then
-                echo "Tag v${VERSION} already exists — skipping."
+              if git ls-remote --tags origin | grep -q "refs/tags/${VERSION}$"; then
+                echo "Tag ${VERSION} already exists — skipping."
                 exit 0
               fi
-            - git tag "v${VERSION}"
-            - git push origin "v${VERSION}"
+            - git tag "${VERSION}"
+            - git push origin "${VERSION}"

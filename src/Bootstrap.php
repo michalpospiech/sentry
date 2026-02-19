@@ -96,12 +96,13 @@ final class Bootstrap
 		});
 
 		if (!array_key_exists('async_flush', $config) || $config['async_flush'] === true) {
-			register_shutdown_function(static function (): void {
+			$flushTimeout = array_key_exists('flush_timeout', $config) ? (int) $config['flush_timeout'] : 2;
+			register_shutdown_function(static function () use ($flushTimeout): void {
 				if (function_exists('fastcgi_finish_request')) {
 					fastcgi_finish_request();
 				}
 
-				self::flush(5);
+				self::flush($flushTimeout);
 			});
 		}
 
