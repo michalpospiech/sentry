@@ -221,6 +221,7 @@ These tags are set on every event without any configuration:
 | `sapi` | PHP SAPI (fpm-fcgi, cli, …) |
 | `php.memory_limit` | Value of `memory_limit` from php.ini |
 | `git.commit` | First non-empty value from `BITBUCKET_COMMIT` → `GIT_COMMIT` → `CI_COMMIT_SHA`; omitted if none is set |
+| `url` | Full request URL (scheme + host + path + query); omitted in CLI |
 
 ### Identification tags (recommended)
 - `service (string)` — application/service name (recommended as required)
@@ -233,6 +234,11 @@ These tags are set on every event without any configuration:
 - `environment (string)` — override (fallback: APP_ENV / SENTRY_ENVIRONMENT)
 - `release (string)` — override (fallback: autodetect)
 - `server_name (string)` — override (fallback: HOSTNAME / SENTRY_SERVER_NAME)
+- `log_url (bool)` — whether to log the request URL as a `url` tag (default: **true**)
+- `trust_proxy_headers (bool)` — whether to read URL from `X-Forwarded-Proto` / `X-Forwarded-Host` headers (default: **false**)
+  - Enable only when the app runs behind a trusted reverse proxy (Nginx, load balancer, CDN).
+  - **Do not enable** on apps exposed directly to the internet — clients could spoof these headers.
+  - When enabled: scheme is taken from `X-Forwarded-Proto`, host from `X-Forwarded-Host` (falls back to `HTTP_HOST`).
 - `async_flush (bool)` — send HTTP response before flushing to Sentry (default: **true**)
   - On PHP-FPM: calls `fastcgi_finish_request()` in a shutdown handler so errors never add latency to the user-facing request.
   - On CLI: shutdown handler runs normally after the script exits — no effect on behavior.
@@ -371,6 +377,8 @@ Only include options supported by `sentry/sentry` ([Sentry options](https://docs
 - **MAJOR** — breaking API changes and/or a PHP version bump
 - **MINOR** — backward-compatible features
 - **PATCH** — backward-compatible bug fixes
+
+See [CHANGELOG.md](CHANGELOG.md) for a full history of changes.
 
 ### Ownership
 #### Owner

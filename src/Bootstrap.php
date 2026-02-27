@@ -7,13 +7,16 @@ use Throwable;
 use function array_key_exists;
 use function call_user_func;
 use function count;
+use function explode;
 use function function_exists;
 use function getenv;
 use function ini_get;
 use function is_callable;
 use function is_string;
 use function register_shutdown_function;
+use function str_contains;
 use function strlen;
+use function strtolower;
 use function trim;
 use const PHP_SAPI;
 use const PHP_VERSION;
@@ -63,6 +66,18 @@ final class Bootstrap
 
 			$scope->setTag('php.version', PHP_VERSION);
 			$scope->setTag('sapi', PHP_SAPI);
+
+			$logUrl = !array_key_exists('log_url', $config) || $config['log_url'] !== false;
+			if ($logUrl) {
+				$trustProxy = array_key_exists(
+					'trust_proxy_headers',
+					$config
+				) && $config['trust_proxy_headers'] === true;
+				$requestUrl = self::resolveRequestUrl($trustProxy);
+				if ($requestUrl !== null) {
+					$scope->setTag('url', $requestUrl);
+				}
+			}
 
 			$gitCommit = self::resolveGitCommit();
 			if ($gitCommit !== null) {
@@ -149,6 +164,32 @@ final class Bootstrap
 			default:
 				return false;
 		}
+	}
+
+	private static function resolveRequestUrl(bool $trustProxy = false): ?string
+	{
+		// In CLI, REQUEST_URI is absent, so the null-check below returns null naturally.
+		if ($trustProxy) {
+			$proto = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? null;
+			$scheme = (is_string($proto) && strtolower(trim($proto)) === 'https') ? 'https' : 'http';
+			$host = $_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? null;
+		} else {
+			$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+			$host = $_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? null;
+		}
+
+		$uri = $_SERVER['REQUEST_URI'] ?? null;
+
+		if (!is_string($host) || strlen(trim($host)) === 0 || !is_string($uri)) {
+			return null;
+		}
+
+		// X-Forwarded-Host may contain multiple hosts (comma-separated); take the first
+		if ($trustProxy && str_contains($host, ',')) {
+			$host = trim(explode(',', $host)[0]);
+		}
+
+		return $scheme . '://' . trim($host) . $uri;
 	}
 
 	private static function resolveGitCommit(): ?string
