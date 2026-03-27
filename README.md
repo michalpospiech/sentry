@@ -1,10 +1,8 @@
 # eSportsCZ Sentry Core
 
-Internal package that standardizes Sentry initialization and baseline configuration across company projects that are NOT running on the Nette framework (plain PHP apps, legacy codebases, CLI scripts, cron jobs, workers, custom apps).
+Opinionated Sentry bootstrap for plain PHP apps, legacy codebases, CLI scripts, cron jobs, workers, and custom apps that are NOT running on the Nette framework.
 
 **Requires:** PHP `^7.2 || ^8.0` (tested up to PHP 8.4) · `sentry/sentry ^4.0`
-
-> ⚠️ **Important:** If your project uses Nette, do not use this package directly. Use the dedicated Nette integration package ([esportscz/sentry-nette](https://bitbucket.org/esportscz/sentry-nette)) which wires Sentry via DI/NEON/Tracy in the Nette-idiomatic way.
 
 ## Table of Contents
 - [What this package provides](#markdown-header-what-this-package-provides)
@@ -23,11 +21,10 @@ Internal package that standardizes Sentry initialization and baseline configurat
 	- [Advanced SDK options](#markdown-header-advanced-sdk-options-use-carefully)
 	- [Context hook](#markdown-header-context-hook)
 - [Helper methods](#markdown-header-helper-methods)
-- [Recommended company tag standard](#markdown-header-recommended-company-tag-standard)
-- [Nette projects](#markdown-header-nette-projects-do-not-use-this-package)
+- [Recommended tag standard](#markdown-header-recommended-tag-standard)
 - [Troubleshooting](#markdown-header-troubleshooting)
 - [Versioning (SemVer)](#markdown-header-versioning-semver)
-- [Ownership](#markdown-header-ownership)
+- [Contributing](#markdown-header-contributing)
 
 ## What this package provides
 - One unified `Bootstrap::init()` for web + CLI (non-Nette only).
@@ -40,115 +37,10 @@ Internal package that standardizes Sentry initialization and baseline configurat
 If DSN is missing or Sentry is disabled, initialization becomes a safe no-op.
 
 ## Installation
-This package is private and requires two things:
-1.	Sentry project + DSN (so events can be sent)
-2.	Bitbucket credentials for Composer (so your server/CI can download the private package)
 
-Follow the steps below exactly.
-
-### Step 1 - Request access (required)
-
-> ‼️ Before you can install anything, message me on Discord: **michalpospiech** 💬
-
-#### Send:
-- project name (repo name)
-- environment(s) you have: production / staging / dev
-- whether the project is web, CLI, or both
-- the desired tags: service, project, stack (if you are unsure, I’ll suggest them)
-
-#### I will then:
-- create a Sentry project for your app (or reuse an existing one),
-- grant you (and your team) access,
-- provide you with the SENTRY_DSN,
-- create and provide Composer credentials for Bitbucket (username + token) for downloading private packages.
-
-> You will receive credentials in Discord. Do not paste them into repository files.
-
-### Step 2 — Add Composer authentication (do NOT commit credentials)
-
-You must store the Bitbucket token outside of git.
-
-Choose one of the options below:
-
-#### Option A (recommended): project-local auth.json
-This is the safest and most consistent setup for local development, CI, and production servers — credentials stay out of the repository, but the project can still be installed reliably anywhere.
-
-1.	Create a file auth.json in the root of your project (next to composer.json).
-2.	Add this content (replace placeholders with the credentials I provide):
-```json
-{
-  "http-basic": {
-    "bitbucket.org": {
-      "username": "BITBUCKET_USERNAME",
-      "password": "BITBUCKET_APP_PASSWORD_OR_TOKEN"
-    }
-  }
-}
-```
-3. Ensure it will never be committed. Add to `.gitignore`:
-```sh
-/auth.json
-```
-
-- ✅ Best for: `local dev` + `servers` (you can deploy the file via secrets)
-- ✅ Keeps credentials out of repository
-
-##### Recommended because:
-- it works the same on developer machines and servers
-- it keeps credentials out of git by design
-- it doesn’t rely on long-lived global server state (unlike global auth)
-- it’s easy to rotate tokens (replace the file content)
-
-#### Option B: environment variable COMPOSER_AUTH (great for CI/CD)
-Set an environment variable on the server/CI runner:
-```sh
-export COMPOSER_AUTH='{
-  "http-basic": {
-    "bitbucket.org": {
-      "username": "BITBUCKET_USERNAME",
-      "password": "BITBUCKET_APP_PASSWORD_OR_TOKEN"
-    }
-  }
-}'
-```
-
-- ✅ Best for: CI/CD pipelines, Kubernetes, deploy systems with secrets
-- ✅ No files needed
-
-#### Option C: global Composer auth on the server
-Run once on the server (stores credentials in Composer’s global auth file):
-```sh
-composer config --global http-basic.bitbucket.org BITBUCKET_USERNAME BITBUCKET_APP_PASSWORD_OR_TOKEN
-```
-
-Then:
-```sh
-composer install --no-interaction --prefer-dist
-```
-
-- ✅ Best for: long-lived servers
-- ⚠️ Remember to rotate token if needed
-
-### Step 3 — Configure composer.json repositories (required for private VCS packages)
-Because this package is hosted in a private Bitbucket repository, you must add a VCS repository entry.
-
-In your project’s `composer.json`, add:
-```json
-{
-  "repositories": [
-    { "type": "vcs", "url": "https://bitbucket.org/esportscz/sentry.git" }
-  ]
-}
-```
-> If your project already has "repositories", just append this entry to the existing array.
-
-### Step 4 — Require the package
-Run:
 ```sh
 composer require esportscz/sentry
 ```
-
-If you get authentication errors, re-check Step 2 (auth.json / COMPOSER_AUTH / global auth).
 
 
 ## Required environment variables
@@ -310,16 +202,12 @@ Bootstrap::flush(2);
 ```
 Use in CLI / workers / anything that may terminate quickly.
 
-## Recommended company tag standard
+## Recommended tag standard
 - `service` — service/application name (required)
 - `project` — project/module name
 - `stack` — php / legacy / cli / worker
 - `environment` — production / staging / dev
 - `release` — commit hash / version identifier
-
-## Nette projects: do not use this package
-
-> ⚠️ If your application runs on Nette, use the dedicated Nette integration package ([esportscz/sentry-nette](https://bitbucket.org/esportscz/sentry-nette)). It will initialize Sentry via Nette DI and integrate properly with Tracy.
 
 ## Troubleshooting
 
@@ -380,9 +268,5 @@ Only include options supported by `sentry/sentry` ([Sentry options](https://docs
 
 See [CHANGELOG.md](CHANGELOG.md) for a full history of changes.
 
-### Ownership
-#### Owner
-💬 **Discord** `michalpospiech`
-
-#### Contributions
-Anyone can open a Pull Request. Please mention/review `Michal Pospiech` in the PR so it gets reviewed.
+### Contributing
+Anyone can open a Pull Request. Please tag `@michalpospiech` as reviewer.
