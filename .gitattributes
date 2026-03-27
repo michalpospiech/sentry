@@ -1,4 +1,13 @@
-Dockerfile export-ignore
-docker-compose.yml export-ignore
-.editorconfig export-ignore
-.gitlab-ci.yml export-ignore
+# Exclude from distribution archives (composer --prefer-dist)
+/.editorconfig export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/.idea export-ignore
+/Dockerfile export-ignore
+/docker-compose.yml export-ignore
+/bitbucket-pipelines.yml export-ignore
+/phpcs.xml export-ignore
+/phpstan.neon export-ignore
+/composer.lock export-ignore
+/temp export-ignore
+/tests export-ignore
