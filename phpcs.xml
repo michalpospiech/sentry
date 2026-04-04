@@ -22,6 +22,7 @@
 		<properties>
 			<property name="rootNamespaces" type="array">
 				<element key="src" value="eSportsCZ/Sentry"/>
+				<element key="src/Nette" value="eSportsCZ/Sentry/Nette"/>
 			</property>
 		</properties>
 	</rule>

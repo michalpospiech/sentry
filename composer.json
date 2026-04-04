@@ -52,7 +52,8 @@
 	},
 	"autoload": {
 		"psr-4": {
-			"eSportsCZ\\Sentry\\": "src/"
+			"eSportsCZ\\Sentry\\": "src/",
+			"eSportsCZ\\Sentry\\Nette\\": "src/Nette/"
 		}
 	},
 	"require": {
