@@ -1,0 +1,65 @@
+# Troubleshooting
+
+---
+
+## Nothing Is Being Sent
+
+Work through this checklist in order:
+
+1. **`SENTRY_DSN` is set and non-empty** — check the environment variable is exported and the DSN is valid (starts with `https://...@...`).
+2. **`SENTRY_ENABLED` is not `0`** — the default is `1` (enabled). If this is set to `0` or `false`, `Bootstrap::init()` returns `null` immediately.
+3. **You are not in a dropped environment** — check `drop_environments` in your config. If the current `APP_ENV` (or `environment`) is in that list, all events are silently dropped before they reach Sentry.
+4. **For CLI jobs: you call `Bootstrap::flush()`** — short-lived processes exit before the async shutdown handler fires. Always add `Bootstrap::flush(2)` at the end of CLI scripts. See [examples.md — CLI / Cron Job](examples.md#cli--cron-job).
+5. **`Bootstrap::init()` was called before any errors occur** — call it as early as possible (e.g., the very first line of `public/index.php` or the bootstrap file), before any code that might throw.
+
+---
+
+## Server Saturation / PHP-FPM Workers
+
+If your Sentry/GlitchTip endpoint is slow, overloaded, or rate-limiting requests, PHP-FPM workers can be occupied by the post-response flush even though the HTTP response was already sent via `async_flush`. Tune these knobs:
+
+```php
+Bootstrap::init([
+    'service' => 'my-service',
+
+    // Drop to 1 s: fail fast if GlitchTip can't accept a connection
+    'http_connect_timeout' => 1,
+
+    // Drop to 3 s: give up on slow responses sooner
+    'http_timeout' => 3,
+
+    // Give up flushing after 2 s — workers are freed quickly even under load
+    'flush_timeout' => 2,
+
+    // Only send 20% of errors — reduces volume to Sentry/GlitchTip
+    'sample_rate' => 0.2,
+]);
+```
+
+Or via environment variables (no code change required):
+
+```sh
+SENTRY_HTTP_CONNECT_TIMEOUT=1
+SENTRY_HTTP_TIMEOUT=3
+SENTRY_SAMPLE_RATE=0.2
+```
+
+> **Note:** `flush_timeout` is not an SDK option and cannot be set via env var — it must be set in `Bootstrap::init()` (or in `config.neon` for Nette projects).
+
+---
+
+## Custom Sentry SDK Options
+
+If you need a Sentry SDK option that is not exposed as a first-class config key, use the `options` escape hatch:
+
+```php
+Bootstrap::init([
+    'service' => 'my-service',
+    'options' => [
+        'max_breadcrumbs' => 50,
+        'attach_stacktrace' => false,
+    ],
+]);
+```
+
+The `options` array is merged last, so keys here override any internally computed defaults. Only include options supported by the `sentry/sentry` package. See the [Sentry PHP options reference](https://docs.sentry.io/platforms/php/configuration/options/).
