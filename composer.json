@@ -36,6 +36,7 @@
 	"scripts": {
 		"cache": "rm -rf temp && mkdir -m 775 temp && touch temp/.gitkeep",
 		"check:phpstan": "vendor/bin/phpstan analyse -c phpstan.neon",
+		"check:phpstan:72": "vendor/bin/phpstan analyse -c phpstan-72.neon",
 		"check:phpcs": "vendor/bin/phpcs --standard=phpcs.xml src",
 		"check:phpcbf": "vendor/bin/phpcbf --standard=phpcs.xml src",
 		"check:tests": "vendor/bin/tester tests -s -o console --temp temp",

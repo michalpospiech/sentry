@@ -12,9 +12,14 @@
 #   This is needed for the "Tag release" step to push the tag to the remote.
 #
 # Image strategy:
-#   php:7.2-cli     - Tests + PHPStan (minimum supported version)
-#   php:8.2-cli     - Tests + PHPStan + Coding Standard (latest supported)
+#   php:7.2-cli     - Core tests + PHPStan (minimum supported version, excludes src/Nette)
+#   php:8.2-cli     - Full tests + PHPStan + Coding Standard (includes Nette integration)
 #   composer:2      - Tag release (needs git + curl)
+#
+# PHP 7.2 notes:
+#   Nette packages require PHP 8.1+. On PHP 7.2 we use --ignore-platform-reqs to install
+#   them (they are not executed, only present for autoloading). PHPStan uses phpstan-72.neon
+#   which excludes src/Nette/, and tests exclude tests/Nette/.
 
 image: php:7.2-cli
 
@@ -33,9 +38,9 @@ definitions:
                   - docker-php-ext-install zip
                   - export COMPOSER_ALLOW_SUPERUSER=1
                   - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
-                  - composer install --no-interaction --prefer-dist --no-progress
+                  - composer install --no-interaction --prefer-dist --no-progress --ignore-platform-reqs
                   - composer cache
-                  - composer check:phpstan
+                  - composer check:phpstan:72
 
         - step: &phpstan-php82
               name: PHPStan (PHP 8.2)
@@ -75,8 +80,8 @@ definitions:
                   - docker-php-ext-install zip
                   - export COMPOSER_ALLOW_SUPERUSER=1
                   - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
-                  - composer install --no-interaction --prefer-dist --no-progress
-                  - composer check:tests
+                  - composer install --no-interaction --prefer-dist --no-progress --ignore-platform-reqs
+                  - vendor/bin/tester tests -s -o console --temp temp --exclude tests/Nette
 
         - step: &tests-php82
               name: Tests (PHP 8.2)
