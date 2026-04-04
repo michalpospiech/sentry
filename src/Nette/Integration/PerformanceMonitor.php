@@ -50,6 +50,7 @@ final class PerformanceMonitor
 		try {
 			$this->transaction?->setStatus(SpanStatus::internalError());
 		} catch (Throwable) {
+			// Never block the application
 		}
 	}
 
@@ -66,6 +67,7 @@ final class PerformanceMonitor
 				$this->transaction = null;
 			}
 		} catch (Throwable) {
+			// Never block the application
 		}
 	}
 
