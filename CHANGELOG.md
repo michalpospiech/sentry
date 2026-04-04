@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+- **Nette DI Extension** (`SentryExtension`) — configure the entire Sentry package via neon config; all `Bootstrap::init()` keys are available as neon parameters with env var fallbacks preserved.
+- **Tracy Bridge** — `SentryLogger` implements `Tracy\ILogger` and forwards exceptions/messages to Sentry; `MultiLogger` chains SentryLogger with the original Tracy logger so both work side by side.
+- **Tracy Bridge configuration** — `captureMessages` (bool, default true) and `captureLevels` (list of Tracy levels) neon keys control which Tracy events are forwarded to Sentry.
+- **Application Integration** — automatically adds presenter name, action, and signal as Sentry breadcrumbs on each Nette request; enabled by default when `nette/application` is available.
+- **Security Integration** — sets authenticated user's id, email, and roles as Sentry user context on each request; respects `send_default_pii` setting.
+- **Session Integration** — adds `session_id` tag to Sentry events from the current PHP session; requires `nette/http`.
+- **Performance Monitoring** — opt-in via `performanceMonitoring: true`; creates a Sentry transaction per HTTP request named after presenter:action, reads `sentry-trace` header for distributed tracing.
+- **Documentation restructured** — README is now a concise hub; detailed docs moved to `docs/` directory (configuration, nette, helpers, troubleshooting, examples).
+
+### Changed
+- Nette packages (`nette/di`, `tracy/tracy`, `nette/application`, `nette/security`, `nette/http`) declared as `suggest` in composer.json — not hard requirements; core package stays on PHP `^7.2 || ^8.0`.
+- Version bumped to 2.0.0 (new public API surface: Nette DI extension, Tracy bridge, integration classes).
+
 ## [1.3.2] - 2026-04-04
 
 ### Fixed
@@ -59,3 +75,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - `context_provider` hook for enriching scope with custom tags and extras.
 - `Bootstrap::setUser()`, `Bootstrap::tag()`, `Bootstrap::flush()` helper methods.
 - `BootstrapTest` and `ConfigTest`.
+
+[1.3.2]: https://bitbucket.org/esportscz/sentry/src/1.3.2
+[1.3.1]: https://bitbucket.org/esportscz/sentry/src/1.3.1
+[1.3.0]: https://bitbucket.org/esportscz/sentry/src/1.3.0
+[1.2.0]: https://bitbucket.org/esportscz/sentry/src/1.2.0
+[1.1.0]: https://bitbucket.org/esportscz/sentry/src/v1.1.0
+[1.0.1]: https://bitbucket.org/esportscz/sentry/src/1.0.1
+[1.0.0]: https://bitbucket.org/esportscz/sentry/src/1.0.0
