@@ -105,27 +105,29 @@ pipelines:
                   image: composer:2
                   script:
                       - VERSION=$(php -r "echo json_decode(file_get_contents('composer.json'))->version;")
-                      - git fetch --tags
+                      - git fetch --tags origin
+                      - |
+                          if git rev-parse "refs/tags/${VERSION}" >/dev/null 2>&1; then
+                            echo "Tag ${VERSION} already exists — skipping."
+                            exit 0
+                          fi
                       - LATEST=$(git tag --sort=-version:refname | head -n1)
                       - |
-                          if [ -z "$LATEST" ]; then
-                            echo "No existing tags found. Creating first tag: ${VERSION}"
-                          else
+                          if [ -n "$LATEST" ]; then
                             echo "composer.json version: ${VERSION}"
                             echo "Latest tag:           ${LATEST}"
                             CMP=$(php -r "echo version_compare('$VERSION', '$LATEST');")
-                            if [ "$CMP" = "0" ]; then
-                              echo "Version unchanged — skipping tag creation."
-                              exit 0
-                            elif [ "$CMP" = "-1" ]; then
+                            if [ "$CMP" = "-1" ]; then
                               echo "------------------------------------------------------------"
                               echo "ERROR: composer.json version (${VERSION}) is lower than latest tag (${LATEST})."
                               echo "This looks like an accidental version downgrade."
                               echo "------------------------------------------------------------"
                               exit 1
                             fi
-                            echo "Version bumped — creating tag."
+                          else
+                            echo "No existing tags found."
                           fi
+                      - echo "Creating tag ${VERSION}"
                       - git config user.email "pipelines@bitbucket.org"
                       - git config user.name "Bitbucket Pipelines"
                       - git tag "${VERSION}"
