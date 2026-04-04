@@ -1,7 +1,6 @@
 includes:
 
 parameters:
-	phpVersion: 80400
 	level: 8
 	tmpDir: ./temp/phpstan
 	fileExtensions:
