@@ -1,7 +1,7 @@
 # Bitbucket Pipelines - esportscz/sentry
 #
 # Push to master:
-#   1. PHPStan + Coding Standard + Tests in parallel
+#   1. PHPStan + Coding Standard + Tests in parallel (PHP 7.2 + 8.2)
 #   2. Version check + conditional tag:
 #      - version > latest tag → create tag
 #      - version == latest tag → skip (normal dev commit)
@@ -12,8 +12,8 @@
 #   This is needed for the "Tag release" step to push the tag to the remote.
 #
 # Image strategy:
-#   php:7.2-cli     - Tests (minimum supported version)
-#   php:8.2-cli     - PHPStan + Coding Standard (tools require PHP 7.4+)
+#   php:7.2-cli     - Tests + PHPStan (minimum supported version)
+#   php:8.2-cli     - Tests + PHPStan + Coding Standard (latest supported)
 #   composer:2      - Tag release (needs git + curl)
 
 image: php:7.2-cli
@@ -23,8 +23,22 @@ definitions:
         composer: ~/.composer/cache
 
     steps:
-        - step: &phpstan
-              name: PHPStan
+        - step: &phpstan-php72
+              name: PHPStan (PHP 7.2)
+              caches:
+                  - composer
+              script:
+                  - sed -i 's|deb.debian.org|archive.debian.org|g' /etc/apt/sources.list && sed -i 's|security.debian.org|archive.debian.org|g' /etc/apt/sources.list && echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99no-check-valid-until
+                  - apt-get update && apt-get install -y --no-install-recommends git unzip libzip-dev
+                  - docker-php-ext-install zip
+                  - export COMPOSER_ALLOW_SUPERUSER=1
+                  - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+                  - composer install --no-interaction --prefer-dist --no-progress
+                  - composer cache
+                  - composer check:phpstan
+
+        - step: &phpstan-php82
+              name: PHPStan (PHP 8.2)
               image: php:8.2-cli
               caches:
                   - composer
@@ -51,8 +65,8 @@ definitions:
                   - composer cache
                   - composer check:phpcs
 
-        - step: &tests
-              name: Tests
+        - step: &tests-php72
+              name: Tests (PHP 7.2)
               caches:
                   - composer
               script:
@@ -62,7 +76,19 @@ definitions:
                   - export COMPOSER_ALLOW_SUPERUSER=1
                   - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
                   - composer install --no-interaction --prefer-dist --no-progress
-                  - composer cache
+                  - composer check:tests
+
+        - step: &tests-php82
+              name: Tests (PHP 8.2)
+              image: php:8.2-cli
+              caches:
+                  - composer
+              script:
+                  - apt-get update && apt-get install -y --no-install-recommends git unzip libzip-dev
+                  - docker-php-ext-install zip
+                  - export COMPOSER_ALLOW_SUPERUSER=1
+                  - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+                  - composer install --no-interaction --prefer-dist --no-progress
                   - composer check:tests
 
 pipelines:
@@ -70,9 +96,11 @@ pipelines:
     branches:
         master:
             - parallel:
-                  - step: *phpstan
+                  - step: *phpstan-php72
+                  - step: *phpstan-php82
                   - step: *phpcs
-                  - step: *tests
+                  - step: *tests-php72
+                  - step: *tests-php82
             - step:
                   name: Tag release
                   image: composer:2

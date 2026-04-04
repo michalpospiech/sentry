@@ -37,7 +37,12 @@
 		"check:phpstan": "vendor/bin/phpstan analyse -c phpstan.neon",
 		"check:phpcs": "vendor/bin/phpcs --standard=phpcs.xml src",
 		"check:phpcbf": "vendor/bin/phpcbf --standard=phpcs.xml src",
-		"check:tests": "vendor/bin/tester tests -s"
+		"check:tests": "vendor/bin/tester tests -s",
+		"check": [
+			"@check:phpcs",
+			"@check:phpstan",
+			"@check:tests"
+		]
 	},
 	"config": {
 		"sort-packages": true,
