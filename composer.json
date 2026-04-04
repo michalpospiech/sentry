@@ -2,6 +2,7 @@
 	"name": "esportscz/sentry",
 	"version": "1.3.2",
 	"description": "Opinionated Sentry bootstrap for plain PHP apps, CLI scripts, cron jobs & workers — consistent tags, async flush, env-based config.",
+	"description": "Opinionated Sentry bootstrap for PHP apps, CLI scripts, workers & Nette framework — consistent tags, async flush, Tracy bridge, env-based config.",
 	"license": "MIT",
 	"type": "library",
 	"keywords": [
@@ -56,13 +57,26 @@
 			"eSportsCZ\\Sentry\\Nette\\": "src/Nette/"
 		}
 	},
+	"suggest": {
+		"nette/di": "Required to use SentryExtension for neon-based configuration",
+		"tracy/tracy": "Required to use SentryLogger and MultiLogger Tracy bridge",
+		"nette/application": "Required for Nette Application presenter context integration",
+		"nette/http": "Required for Nette Session integration (session ID tag enrichment)",
+		"nette/security": "Required for Nette Security user identity integration"
+	},
 	"require": {
 		"php": "^7.2 || ^8.0",
 		"sentry/sentry": "^4.0"
 	},
 	"require-dev": {
+		"nette/application": "^3.2",
+		"nette/di": "^3.2",
+		"nette/http": "^3.3",
+		"nette/schema": "^1.3",
+		"nette/security": "^3.2",
 		"nette/tester": "^2.4",
 		"orisai/coding-standard": "^3.0",
-		"phpstan/phpstan": "^1.0"
+		"phpstan/phpstan": "^1.0",
+		"tracy/tracy": "^2.10"
 	}
 }
