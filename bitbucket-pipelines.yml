@@ -2,24 +2,14 @@
 #
 # Push to master:
 #   1. PHPStan + Coding Standard + Tests in parallel (PHP 7.2 + 8.2)
-#   2. Version check + conditional tag:
-#      - version > latest tag → create tag
-#      - version == latest tag → skip (normal dev commit)
-#      - version < latest tag → fail (protection against accidental downgrade)
+#   2. Version check + conditional tag
 #
-# Required setup (Repository settings → Pipelines → SSH keys):
-#   Generate an SSH key pair and add the public key as an Access Key with write permission.
-#   This is needed for the "Tag release" step to push the tag to the remote.
-#
-# Image strategy:
-#   php:7.2-cli     - Core tests + PHPStan (minimum supported version, excludes src/Nette)
-#   php:8.2-cli     - Full tests + PHPStan + Coding Standard (includes Nette integration)
-#   composer:2      - Tag release (needs git + curl)
-#
-# Dependency resolution:
-#   composer.json uses config.platform.php: "8.1" so Nette packages (require-dev)
-#   resolve correctly even on PHP 7.2. PHP 7.2 steps exclude Nette code from
-#   analysis and testing (phpstan-72.neon, --exclude tests/Nette).
+# Dependency strategy:
+#   Nette/Tracy packages are in require-dev and require PHP 8.1+.
+#   composer.json has config.platform.php: "8.2" so `composer install` resolves everywhere.
+#   PHP 8.2 steps use the install as-is.
+#   PHP 7.2 steps remove Nette packages after install (avoids runtime parse errors),
+#   then pin platform to 7.2 so PHPStan analyses core code as PHP 7.2.
 
 image: php:7.2-cli
 
@@ -38,7 +28,6 @@ definitions:
                   - docker-php-ext-install zip
                   - export COMPOSER_ALLOW_SUPERUSER=1
                   - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
-                  - composer config platform.php 7.2
                   - composer install --no-interaction --prefer-dist --no-progress --no-dev
                   - composer require --dev --no-interaction phpstan/phpstan:^1.0
                   - composer cache
@@ -82,7 +71,6 @@ definitions:
                   - docker-php-ext-install zip
                   - export COMPOSER_ALLOW_SUPERUSER=1
                   - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
-                  - composer config platform.php 7.2
                   - composer install --no-interaction --prefer-dist --no-progress --no-dev
                   - composer require --dev --no-interaction nette/tester:^2.4
                   - composer cache
