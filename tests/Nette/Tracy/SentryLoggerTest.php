@@ -65,7 +65,7 @@ class SentryLoggerTest extends Tester\TestCase
 			public function captureEvent(Event $event, ?EventHint $hint = null): ?EventId { return null; }
 			public function captureLastError(?EventHint $hint = null): ?EventId { return null; }
 			public function addBreadcrumb(Breadcrumb $breadcrumb): bool { return true; }
-			public function captureCheckIn(string $slug, CheckInStatus $status, int|float|null $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
+			public function captureCheckIn(string $slug, CheckInStatus $status, $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
 			public function getIntegration(string $className): ?IntegrationInterface { return null; }
 			public function startTransaction(TransactionContext $context, array $customSamplingContext = []): Transaction { throw new \LogicException('Not implemented'); }
 			public function getTransaction(): ?Transaction { return null; }
@@ -114,7 +114,7 @@ class SentryLoggerTest extends Tester\TestCase
 			public function captureEvent(Event $event, ?EventHint $hint = null): ?EventId { return null; }
 			public function captureLastError(?EventHint $hint = null): ?EventId { return null; }
 			public function addBreadcrumb(Breadcrumb $breadcrumb): bool { return true; }
-			public function captureCheckIn(string $slug, CheckInStatus $status, int|float|null $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
+			public function captureCheckIn(string $slug, CheckInStatus $status, $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
 			public function getIntegration(string $className): ?IntegrationInterface { return null; }
 			public function startTransaction(TransactionContext $context, array $customSamplingContext = []): Transaction { throw new \LogicException('Not implemented'); }
 			public function getTransaction(): ?Transaction { return null; }
@@ -136,12 +136,12 @@ class SentryLoggerTest extends Tester\TestCase
 	{
 		/** @var array<string, string> */
 		$map = [
-			ILogger::DEBUG     => Severity::DEBUG,
-			ILogger::INFO      => Severity::INFO,
-			ILogger::WARNING   => Severity::WARNING,
-			ILogger::ERROR     => Severity::ERROR,
-			ILogger::EXCEPTION => Severity::FATAL,
-			ILogger::CRITICAL  => Severity::FATAL,
+			ILogger::DEBUG     => (string) Severity::debug(),
+			ILogger::INFO      => (string) Severity::info(),
+			ILogger::WARNING   => (string) Severity::warning(),
+			ILogger::ERROR     => (string) Severity::error(),
+			ILogger::EXCEPTION => (string) Severity::fatal(),
+			ILogger::CRITICAL  => (string) Severity::fatal(),
 		];
 
 		foreach ($map as $tracyLevel => $expectedSeverity) {
@@ -173,7 +173,7 @@ class SentryLoggerTest extends Tester\TestCase
 				public function captureEvent(Event $event, ?EventHint $hint = null): ?EventId { return null; }
 				public function captureLastError(?EventHint $hint = null): ?EventId { return null; }
 				public function addBreadcrumb(Breadcrumb $breadcrumb): bool { return true; }
-				public function captureCheckIn(string $slug, CheckInStatus $status, int|float|null $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
+				public function captureCheckIn(string $slug, CheckInStatus $status, $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
 				public function getIntegration(string $className): ?IntegrationInterface { return null; }
 				public function startTransaction(TransactionContext $context, array $customSamplingContext = []): Transaction { throw new \LogicException('Not implemented'); }
 				public function getTransaction(): ?Transaction { return null; }
@@ -226,7 +226,7 @@ class SentryLoggerTest extends Tester\TestCase
 			public function captureEvent(Event $event, ?EventHint $hint = null): ?EventId { return null; }
 			public function captureLastError(?EventHint $hint = null): ?EventId { return null; }
 			public function addBreadcrumb(Breadcrumb $breadcrumb): bool { return true; }
-			public function captureCheckIn(string $slug, CheckInStatus $status, int|float|null $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
+			public function captureCheckIn(string $slug, CheckInStatus $status, $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
 			public function getIntegration(string $className): ?IntegrationInterface { return null; }
 			public function startTransaction(TransactionContext $context, array $customSamplingContext = []): Transaction { throw new \LogicException('Not implemented'); }
 			public function getTransaction(): ?Transaction { return null; }
@@ -274,7 +274,7 @@ class SentryLoggerTest extends Tester\TestCase
 			public function captureEvent(Event $event, ?EventHint $hint = null): ?EventId { return null; }
 			public function captureLastError(?EventHint $hint = null): ?EventId { return null; }
 			public function addBreadcrumb(Breadcrumb $breadcrumb): bool { return true; }
-			public function captureCheckIn(string $slug, CheckInStatus $status, int|float|null $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
+			public function captureCheckIn(string $slug, CheckInStatus $status, $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
 			public function getIntegration(string $className): ?IntegrationInterface { return null; }
 			public function startTransaction(TransactionContext $context, array $customSamplingContext = []): Transaction { throw new \LogicException('Not implemented'); }
 			public function getTransaction(): ?Transaction { return null; }
@@ -319,7 +319,7 @@ class SentryLoggerTest extends Tester\TestCase
 			public function captureEvent(Event $event, ?EventHint $hint = null): ?EventId { return null; }
 			public function captureLastError(?EventHint $hint = null): ?EventId { return null; }
 			public function addBreadcrumb(Breadcrumb $breadcrumb): bool { return true; }
-			public function captureCheckIn(string $slug, CheckInStatus $status, int|float|null $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
+			public function captureCheckIn(string $slug, CheckInStatus $status, $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
 			public function getIntegration(string $className): ?IntegrationInterface { return null; }
 			public function startTransaction(TransactionContext $context, array $customSamplingContext = []): Transaction { throw new \LogicException('Not implemented'); }
 			public function getTransaction(): ?Transaction { return null; }
