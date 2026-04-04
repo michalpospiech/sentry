@@ -73,7 +73,7 @@ definitions:
                   - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
                   - composer install --no-interaction --prefer-dist --no-progress
                   - composer cache
-                  - vendor/bin/tester -s -o console --temp temp --exclude tests/Nette tests
+                  - vendor/bin/tester -s -o console --temp temp $(find tests -maxdepth 1 -name '*Test.php')
 
         - step: &tests-php82
               name: Tests (PHP 8.2)
