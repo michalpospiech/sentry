@@ -1,0 +1,159 @@
+<?php declare(strict_types=1);
+
+use eSportsCZ\Sentry\Nette\SentryExtension;
+use Nette\Schema\Processor;
+use Nette\Schema\ValidationException;
+
+require __DIR__ . '/../bootstrap.php';
+
+class SentryExtensionTest extends Tester\TestCase
+{
+
+	private SentryExtension $extension;
+
+	private Processor $processor;
+
+	protected function setUp(): void
+	{
+		$this->extension = new SentryExtension();
+		$this->processor = new Processor();
+	}
+
+	public function testSchemaDefaults(): void
+	{
+		$schema = $this->extension->getConfigSchema();
+		$config = $this->processor->process($schema, []);
+
+		Tester\Assert::null($config['dsn']);
+		Tester\Assert::null($config['environment']);
+		Tester\Assert::null($config['sample_rate']);
+		Tester\Assert::same([], $config['redact_keys']);
+		Tester\Assert::same([], $config['drop_environments']);
+		Tester\Assert::true($config['captureMessages']);
+		Tester\Assert::same(['warning', 'error', 'exception', 'critical'], $config['captureLevels']);
+		Tester\Assert::true($config['applicationIntegration']);
+		Tester\Assert::false($config['performanceMonitoring']);
+	}
+
+	public function testSchemaReturnsArray(): void
+	{
+		$schema = $this->extension->getConfigSchema();
+		$config = $this->processor->process($schema, []);
+
+		Tester\Assert::true(is_array($config));
+	}
+
+	public function testSchemaDsnPassthrough(): void
+	{
+		$schema = $this->extension->getConfigSchema();
+		$config = $this->processor->process($schema, ['dsn' => 'https://x@sentry.io/1']);
+
+		Tester\Assert::same('https://x@sentry.io/1', $config['dsn']);
+	}
+
+	public function testSchemaOptionsPassthrough(): void
+	{
+		$schema = $this->extension->getConfigSchema();
+		$config = $this->processor->process($schema, ['options' => ['max_breadcrumbs' => 50]]);
+
+		Tester\Assert::same(50, $config['options']['max_breadcrumbs']);
+	}
+
+	public function testSchemaRejectsUnknownKey(): void
+	{
+		$schema = $this->extension->getConfigSchema();
+
+		Tester\Assert::exception(function () use ($schema): void {
+			$this->processor->process($schema, ['unknown_key' => 'value']);
+		}, ValidationException::class);
+	}
+
+	public function testNullStrippingPreservesEnvFallbacks(): void
+	{
+		$schema = $this->extension->getConfigSchema();
+		$config = $this->processor->process($schema, []);
+
+		// Simulate afterCompile null-stripping
+		$stripped = array_filter($config, static fn ($v): bool => $v !== null);
+
+		// Nullable keys (dsn, environment, etc.) are absent after stripping — env var fallbacks remain active
+		Tester\Assert::false(array_key_exists('dsn', $stripped));
+		Tester\Assert::false(array_key_exists('environment', $stripped));
+		Tester\Assert::false(array_key_exists('sample_rate', $stripped));
+	}
+
+	public function testNullStrippingKeepsEmptyArrays(): void
+	{
+		$schema = $this->extension->getConfigSchema();
+		$config = $this->processor->process($schema, ['redact_keys' => []]);
+
+		// Simulate afterCompile null-stripping
+		$stripped = array_filter($config, static fn ($v): bool => $v !== null);
+
+		// Empty arrays survive null-stripping — they are not null
+		Tester\Assert::true(array_key_exists('redact_keys', $stripped));
+		Tester\Assert::same([], $stripped['redact_keys']);
+	}
+
+	public function testNullStrippingKeepsFalseValues(): void
+	{
+		$schema = $this->extension->getConfigSchema();
+		$config = $this->processor->process($schema, ['async_flush' => false]);
+
+		// Simulate afterCompile null-stripping
+		$stripped = array_filter($config, static fn ($v): bool => $v !== null);
+
+		// false survives null-stripping — it is an explicit user choice, not null
+		Tester\Assert::true(array_key_exists('async_flush', $stripped));
+		Tester\Assert::false($stripped['async_flush']);
+	}
+
+	public function testAllSchemaKeys(): void
+	{
+		$schema = $this->extension->getConfigSchema();
+
+		$fullConfig = [
+			'enabled'              => true,
+			'dsn'                  => 'https://x@sentry.io/1',
+			'environment'          => 'production',
+			'release'              => 'v1.0.0',
+			'server_name'          => 'web-01',
+			'sample_rate'          => 1.0,
+			'traces_sample_rate'   => 0.5,
+			'send_default_pii'     => false,
+			'service'              => 'api',
+			'project'              => 'my-project',
+			'stack'                => 'nette',
+			'redact_keys'          => ['password', 'token'],
+			'drop_environments'    => ['local'],
+			'async_flush'          => true,
+			'flush_timeout'        => 2,
+			'http_connect_timeout' => 5,
+			'http_timeout'         => 10,
+			'max_value_length'     => 512,
+			'ignore_exceptions'    => ['RuntimeException'],
+			'in_app_include'       => ['App\\'],
+			'context_provider'     => null,
+			'log_url'              => true,
+			'trust_proxy_headers'  => false,
+			'options'              => ['max_breadcrumbs' => 50],
+			'captureMessages'      => true,
+			'captureLevels'        => ['error', 'critical'],
+			'applicationIntegration' => true,
+			'securityIntegration'    => true,
+			'sessionIntegration'     => true,
+			'performanceMonitoring'  => false,
+		];
+
+		// Should not throw — all documented keys are valid
+		$config = $this->processor->process($schema, $fullConfig);
+
+		Tester\Assert::true(is_array($config));
+		Tester\Assert::same('https://x@sentry.io/1', $config['dsn']);
+		Tester\Assert::same(['password', 'token'], $config['redact_keys']);
+		Tester\Assert::same(['error', 'critical'], $config['captureLevels']);
+	}
+
+}
+
+(new SentryExtensionTest())->run();
