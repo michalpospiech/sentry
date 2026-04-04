@@ -16,10 +16,10 @@
 #   php:8.2-cli     - Full tests + PHPStan + Coding Standard (includes Nette integration)
 #   composer:2      - Tag release (needs git + curl)
 #
-# PHP 7.2 notes:
-#   Nette packages require PHP 8.1+. On PHP 7.2 we use --ignore-platform-reqs to install
-#   them (they are not executed, only present for autoloading). PHPStan uses phpstan-72.neon
-#   which excludes src/Nette/, and tests exclude tests/Nette/.
+# Dependency resolution:
+#   composer.json uses config.platform.php: "8.1" so Nette packages (require-dev)
+#   resolve correctly even on PHP 7.2. PHP 7.2 steps exclude Nette code from
+#   analysis and testing (phpstan-72.neon, --exclude tests/Nette).
 
 image: php:7.2-cli
 
@@ -38,7 +38,8 @@ definitions:
                   - docker-php-ext-install zip
                   - export COMPOSER_ALLOW_SUPERUSER=1
                   - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
-                  - composer install --no-interaction --prefer-dist --no-progress --ignore-platform-reqs
+                  - composer config platform.php 7.2
+                  - composer install --no-interaction --prefer-dist --no-progress
                   - composer cache
                   - composer check:phpstan:72
 
@@ -80,8 +81,10 @@ definitions:
                   - docker-php-ext-install zip
                   - export COMPOSER_ALLOW_SUPERUSER=1
                   - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
-                  - composer install --no-interaction --prefer-dist --no-progress --ignore-platform-reqs
-                  - vendor/bin/tester tests -s -o console --temp temp --exclude tests/Nette
+                  - composer config platform.php 7.2
+                  - composer install --no-interaction --prefer-dist --no-progress
+                  - composer cache
+                  - vendor/bin/tester -s -o console --temp temp --exclude tests/Nette tests
 
         - step: &tests-php82
               name: Tests (PHP 8.2)
@@ -94,6 +97,7 @@ definitions:
                   - export COMPOSER_ALLOW_SUPERUSER=1
                   - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
                   - composer install --no-interaction --prefer-dist --no-progress
+                  - composer cache
                   - composer check:tests
 
 pipelines:
