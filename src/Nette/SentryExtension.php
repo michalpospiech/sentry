@@ -21,6 +21,7 @@ use Nette\Security\User;
 use Tracy\Debugger;
 use Tracy\ILogger;
 use function array_filter;
+use function assert;
 use function class_exists;
 use function interface_exists;
 
@@ -30,36 +31,36 @@ final class SentryExtension extends CompilerExtension
 	public function getConfigSchema(): Schema
 	{
 		return Expect::structure([
-			'enabled'              => Expect::bool()->nullable()->default(null),
-			'dsn'                  => Expect::string()->nullable()->default(null),
-			'environment'          => Expect::string()->nullable()->default(null),
-			'release'              => Expect::string()->nullable()->default(null),
-			'server_name'          => Expect::string()->nullable()->default(null),
-			'sample_rate'          => Expect::float()->nullable()->default(null),
-			'traces_sample_rate'   => Expect::float()->nullable()->default(null),
-			'send_default_pii'     => Expect::bool()->nullable()->default(null),
-			'service'              => Expect::string()->nullable()->default(null),
-			'project'              => Expect::string()->nullable()->default(null),
-			'stack'                => Expect::string()->nullable()->default(null),
-			'redact_keys'          => Expect::listOf('string')->default([]),
-			'drop_environments'    => Expect::listOf('string')->default([]),
-			'async_flush'          => Expect::bool()->nullable()->default(null),
-			'flush_timeout'        => Expect::int()->nullable()->default(null),
+			'enabled' => Expect::bool()->nullable()->default(null),
+			'dsn' => Expect::string()->nullable()->default(null),
+			'environment' => Expect::string()->nullable()->default(null),
+			'release' => Expect::string()->nullable()->default(null),
+			'server_name' => Expect::string()->nullable()->default(null),
+			'sample_rate' => Expect::float()->nullable()->default(null),
+			'traces_sample_rate' => Expect::float()->nullable()->default(null),
+			'send_default_pii' => Expect::bool()->nullable()->default(null),
+			'service' => Expect::string()->nullable()->default(null),
+			'project' => Expect::string()->nullable()->default(null),
+			'stack' => Expect::string()->nullable()->default(null),
+			'redact_keys' => Expect::listOf('string')->default([]),
+			'drop_environments' => Expect::listOf('string')->default([]),
+			'async_flush' => Expect::bool()->nullable()->default(null),
+			'flush_timeout' => Expect::int()->nullable()->default(null),
 			'http_connect_timeout' => Expect::int()->nullable()->default(null),
-			'http_timeout'         => Expect::int()->nullable()->default(null),
-			'max_value_length'     => Expect::int()->nullable()->default(null),
-			'ignore_exceptions'    => Expect::listOf('string')->default([]),
-			'in_app_include'       => Expect::listOf('string')->default([]),
-			'context_provider'     => Expect::mixed()->nullable()->default(null),
-			'log_url'              => Expect::bool()->nullable()->default(null),
-			'trust_proxy_headers'  => Expect::bool()->nullable()->default(null),
-			'options'              => Expect::array()->default([]),
-			'captureMessages'      => Expect::bool()->default(true),
-			'captureLevels'        => Expect::listOf('string')->default(['warning', 'error', 'exception', 'critical']),
+			'http_timeout' => Expect::int()->nullable()->default(null),
+			'max_value_length' => Expect::int()->nullable()->default(null),
+			'ignore_exceptions' => Expect::listOf('string')->default([]),
+			'in_app_include' => Expect::listOf('string')->default([]),
+			'context_provider' => Expect::mixed()->nullable()->default(null),
+			'log_url' => Expect::bool()->nullable()->default(null),
+			'trust_proxy_headers' => Expect::bool()->nullable()->default(null),
+			'options' => Expect::array()->default([]),
+			'captureMessages' => Expect::bool()->default(true),
+			'captureLevels' => Expect::listOf('string')->default(['warning', 'error', 'exception', 'critical']),
 			'applicationIntegration' => Expect::bool()->default(true),
-			'securityIntegration'    => Expect::bool()->default(true),
-			'sessionIntegration'     => Expect::bool()->default(true),
-			'performanceMonitoring'  => Expect::bool()->default(false),
+			'securityIntegration' => Expect::bool()->default(true),
+			'sessionIntegration' => Expect::bool()->default(true),
+			'performanceMonitoring' => Expect::bool()->default(false),
 		])->castTo('array');
 	}
 
@@ -70,7 +71,7 @@ final class SentryExtension extends CompilerExtension
 		}
 
 		/** @var array<string, mixed> $config */
-		$config  = $this->getConfig();
+		$config = $this->getConfig();
 		$builder = $this->getContainerBuilder();
 
 		$builder->addDefinition($this->prefix('sentryLogger'))
@@ -148,7 +149,10 @@ final class SentryExtension extends CompilerExtension
 			if ($builder->hasDefinition($this->prefix('performanceMonitor'))) {
 				$appDef->addSetup('$onRequest[]', [[new Reference($this->prefix('performanceMonitor')), 'onRequest']]);
 				$appDef->addSetup('$onError[]', [[new Reference($this->prefix('performanceMonitor')), 'onError']]);
-				$appDef->addSetup('$onShutdown[]', [[new Reference($this->prefix('performanceMonitor')), 'onShutdown']]);
+				$appDef->addSetup(
+					'$onShutdown[]',
+					[[new Reference($this->prefix('performanceMonitor')), 'onShutdown']]
+				);
 			}
 		}
 	}

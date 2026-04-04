@@ -26,12 +26,12 @@ final class PerformanceMonitor
 	{
 		try {
 			$sentryTrace = $this->httpRequest->getHeader('sentry-trace') ?? '';
-			$baggage     = $this->httpRequest->getHeader('baggage') ?? '';
+			$baggage = $this->httpRequest->getHeader('baggage') ?? '';
 
 			$context = continueTrace($sentryTrace, $baggage);
 
 			$presenterName = $request->getPresenterName();
-			$action        = $request->getParameters()['action'] ?? 'default';
+			$action = $request->getParameters()['action'] ?? 'default';
 
 			$context->setName($presenterName . ':' . $action);
 			$context->setOp('http.server');
@@ -60,6 +60,7 @@ final class PerformanceMonitor
 				if ($e !== null && $this->transaction->getStatus() === null) {
 					$this->transaction->setStatus(SpanStatus::internalError());
 				}
+
 				$this->transaction->finish();
 				SentrySdk::getCurrentHub()->setSpan(null);
 				$this->transaction = null;

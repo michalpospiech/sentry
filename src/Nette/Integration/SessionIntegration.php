@@ -9,9 +9,8 @@ use Throwable;
 final readonly class SessionIntegration
 {
 
-	public function __construct(
-		private Session $session,
-	) {
+	public function __construct(private Session $session,)
+	{
 	}
 
 	public function enrich(): void

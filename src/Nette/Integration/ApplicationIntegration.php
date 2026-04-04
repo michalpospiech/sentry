@@ -15,8 +15,8 @@ final class ApplicationIntegration
 	{
 		try {
 			$presenterName = $request->getPresenterName();
-			$params        = $request->getParameters();
-			$action        = $params['action'] ?? 'default';
+			$params = $request->getParameters();
+			$action = $params['action'] ?? 'default';
 
 			addBreadcrumb(new Breadcrumb(
 				Breadcrumb::LEVEL_INFO,

@@ -17,7 +17,8 @@ final readonly class SecurityIntegration
 	public function __construct(
 		private User $user,
 		private bool $sendDefaultPii,
-	) {
+	)
+	{
 	}
 
 	public function enrich(): void
