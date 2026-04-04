@@ -56,7 +56,9 @@ final class SentryExtension extends CompilerExtension
 			'trust_proxy_headers' => Expect::bool()->nullable()->default(null),
 			'options' => Expect::array()->default([]),
 			'captureMessages' => Expect::bool()->default(true),
-			'captureLevels' => Expect::listOf('string')->mergeDefaults(false)->default(['warning', 'error', 'exception', 'critical']),
+			'captureLevels' => Expect::listOf('string')->mergeDefaults(false)->default(
+				['warning', 'error', 'exception', 'critical']
+			),
 			'applicationIntegration' => Expect::bool()->default(true),
 			'securityIntegration' => Expect::bool()->default(true),
 			'sessionIntegration' => Expect::bool()->default(true),
