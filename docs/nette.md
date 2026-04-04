@@ -39,7 +39,7 @@ sentry:
     stack: php
 ```
 
-`Bootstrap::init()` is called automatically during container initialization — no PHP bootstrap code is needed.
+`Bootstrap::init()` is called automatically during container initialization - no PHP bootstrap code is needed.
 
 ---
 
@@ -63,7 +63,7 @@ sentry:
 
     # Sampling
     sample_rate: 1.0                 # fallback: SENTRY_SAMPLE_RATE
-    traces_sample_rate: null         # fallback: SENTRY_TRACES_SAMPLE_RATE — omit to disable tracing
+    traces_sample_rate: null         # fallback: SENTRY_TRACES_SAMPLE_RATE - omit to disable tracing
 
     # Privacy
     send_default_pii: false          # fallback: SENTRY_SEND_DEFAULT_PII
@@ -224,9 +224,9 @@ sentry:
 `PerformanceMonitor` creates a Sentry transaction for each HTTP request, named after the presenter and action (e.g., `Homepage:default`). It reads the `sentry-trace` and `baggage` headers for distributed tracing.
 
 Transaction lifecycle:
-- `onRequest` — starts a transaction, sets span on the hub
-- `onError` — marks transaction status as `internal_error`
-- `onShutdown` — finishes the transaction and clears the span
+- `onRequest` - starts a transaction, sets span on the hub
+- `onError` - marks transaction status as `internal_error`
+- `onShutdown` - finishes the transaction and clears the span
 
 To enable:
 

@@ -98,7 +98,7 @@ class ApplicationIntegrationTest extends Tester\TestCase
 
 	public function testErrorIsolation(): void
 	{
-		// Hub that throws on addBreadcrumb — integration must not propagate exception
+		// Hub that throws on addBreadcrumb - integration must not propagate exception
 		$scope = $this->scope;
 		$throwingHub = new class ($scope) extends Hub {
 			public function __construct(Scope $scope)

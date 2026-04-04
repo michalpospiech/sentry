@@ -76,7 +76,7 @@ class SentryExtensionTest extends Tester\TestCase
 		// Simulate afterCompile null-stripping
 		$stripped = array_filter($config, static fn ($v): bool => $v !== null);
 
-		// Nullable keys (dsn, environment, etc.) are absent after stripping — env var fallbacks remain active
+		// Nullable keys (dsn, environment, etc.) are absent after stripping - env var fallbacks remain active
 		Tester\Assert::false(array_key_exists('dsn', $stripped));
 		Tester\Assert::false(array_key_exists('environment', $stripped));
 		Tester\Assert::false(array_key_exists('sample_rate', $stripped));
@@ -90,7 +90,7 @@ class SentryExtensionTest extends Tester\TestCase
 		// Simulate afterCompile null-stripping
 		$stripped = array_filter($config, static fn ($v): bool => $v !== null);
 
-		// Empty arrays survive null-stripping — they are not null
+		// Empty arrays survive null-stripping - they are not null
 		Tester\Assert::true(array_key_exists('redact_keys', $stripped));
 		Tester\Assert::same([], $stripped['redact_keys']);
 	}
@@ -103,7 +103,7 @@ class SentryExtensionTest extends Tester\TestCase
 		// Simulate afterCompile null-stripping
 		$stripped = array_filter($config, static fn ($v): bool => $v !== null);
 
-		// false survives null-stripping — it is an explicit user choice, not null
+		// false survives null-stripping - it is an explicit user choice, not null
 		Tester\Assert::true(array_key_exists('async_flush', $stripped));
 		Tester\Assert::false($stripped['async_flush']);
 	}
@@ -145,7 +145,7 @@ class SentryExtensionTest extends Tester\TestCase
 			'performanceMonitoring'  => false,
 		];
 
-		// Should not throw — all documented keys are valid
+		// Should not throw - all documented keys are valid
 		$config = $this->processor->process($schema, $fullConfig);
 
 		Tester\Assert::true(is_array($config));

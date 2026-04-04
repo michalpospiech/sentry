@@ -199,7 +199,7 @@ class PerformanceMonitorTest extends Tester\TestCase
 	{
 		$monitor = new PerformanceMonitor($this->makeRequest());
 		$app     = $this->makeApp();
-		// No 'action' parameter — should default to 'default'
+		// No 'action' parameter - should default to 'default'
 		$request = new Request('Admin:Dashboard', 'GET', []);
 
 		$monitor->onRequest($app, $request);
@@ -211,7 +211,7 @@ class PerformanceMonitorTest extends Tester\TestCase
 
 	public function testSentryTraceHeader(): void
 	{
-		// Valid sentry-trace header — format: {traceId}-{spanId}-{sampled}
+		// Valid sentry-trace header - format: {traceId}-{spanId}-{sampled}
 		$traceId      = '4bf92f3577b34da6a3ce929d0e0e4736';
 		$parentSpanId = '00f067aa0ba902b7';
 		$sentryTrace  = $traceId . '-' . $parentSpanId . '-1';
@@ -311,7 +311,7 @@ class PerformanceMonitorTest extends Tester\TestCase
 
 	public function testErrorIsolation(): void
 	{
-		// IRequest stub that throws on getHeader() — onRequest() must swallow it
+		// IRequest stub that throws on getHeader() - onRequest() must swallow it
 		$brokenRequest = new class implements IRequest {
 			public function getHeader(string $header): ?string
 			{
@@ -405,7 +405,7 @@ class PerformanceMonitorTest extends Tester\TestCase
 		$app     = $this->makeApp();
 		$request = new Request('Homepage', 'GET', ['action' => 'default']);
 
-		// Must not throw — all exceptions swallowed
+		// Must not throw - all exceptions swallowed
 		$monitor->onRequest($app, $request);
 		Tester\Assert::true(true);
 	}

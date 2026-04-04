@@ -236,7 +236,7 @@ class SentryLoggerTest extends Tester\TestCase
 
 		SentrySdk::setCurrentHub($hub);
 
-		// Only 'error' in captureLevels — WARNING must be silently dropped
+		// Only 'error' in captureLevels - WARNING must be silently dropped
 		$logger = new SentryLogger(true, [ILogger::ERROR]);
 		$logger->log('msg', ILogger::WARNING);
 
@@ -331,7 +331,7 @@ class SentryLoggerTest extends Tester\TestCase
 
 		$logger = new SentryLogger(true, [ILogger::EXCEPTION, ILogger::WARNING]);
 
-		// SentryLogger must never propagate hub exceptions — it must swallow them
+		// SentryLogger must never propagate hub exceptions - it must swallow them
 		$result = $logger->log(new \RuntimeException('err'), ILogger::EXCEPTION);
 		Tester\Assert::null($result);
 

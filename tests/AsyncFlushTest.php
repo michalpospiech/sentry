@@ -9,7 +9,7 @@ class AsyncFlushTest extends Tester\TestCase
 {
 
 	/**
-	 * async_flush is enabled by default — without DSN it must still be a no-op.
+	 * async_flush is enabled by default - without DSN it must still be a no-op.
 	 */
 	public function testDefaultAsyncFlushWithoutDsnIsNoOp(): void
 	{
@@ -24,7 +24,7 @@ class AsyncFlushTest extends Tester\TestCase
 	}
 
 	/**
-	 * async_flush is enabled by default — with a valid DSN the hub is returned
+	 * async_flush is enabled by default - with a valid DSN the hub is returned
 	 * and the shutdown handler is registered automatically.
 	 */
 	public function testDefaultAsyncFlushWithDsnReturnsHub(): void

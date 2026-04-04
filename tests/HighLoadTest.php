@@ -10,7 +10,7 @@ require __DIR__ . '/bootstrap.php';
  *
  * With async_flush enabled the Sentry flush (HTTP send) happens in a shutdown handler
  * after fastcgi_finish_request(), so it does not add latency to the request cycle.
- * This test confirms that the capture loop itself is fast — no network IO occurs during it.
+ * This test confirms that the capture loop itself is fast - no network IO occurs during it.
  *
  * Events are intercepted by a before_send hook that increments a counter and drops the event
  * (returns null), so no real HTTP traffic is produced. This makes the test deterministic and
@@ -21,7 +21,7 @@ class HighLoadTest extends Tester\TestCase
 
 	private const EVENT_COUNT = 200;
 
-	/** Conservative upper bound — 200 captures should complete in well under a second. */
+	/** Conservative upper bound - 200 captures should complete in well under a second. */
 	private const MAX_CAPTURE_SECONDS = 1.0;
 
 	public function testHighLoadCapturesAreNonBlocking(): void
@@ -42,7 +42,7 @@ class HighLoadTest extends Tester\TestCase
 				'before_send' => static function () use (&$intercepted) {
 					$intercepted++;
 
-					return null; // drop — prevents any network IO during the test
+					return null; // drop - prevents any network IO during the test
 				},
 			],
 		]);
@@ -64,7 +64,7 @@ class HighLoadTest extends Tester\TestCase
 		Tester\Assert::true(
 			$elapsed < self::MAX_CAPTURE_SECONDS,
 			sprintf(
-				'%d captures took %.4fs — expected < %.1fs. Captures should never block on network IO.',
+				'%d captures took %.4fs - expected < %.1fs. Captures should never block on network IO.',
 				self::EVENT_COUNT,
 				$elapsed,
 				self::MAX_CAPTURE_SECONDS

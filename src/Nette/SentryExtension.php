@@ -162,7 +162,7 @@ final class SentryExtension extends CompilerExtension
 	public function afterCompile(ClassType $class): void
 	{
 		// Strip null values so Config::buildOptions() env var fallbacks remain active.
-		// Keys with null mean "not configured in neon" — Config::buildOptions() will read
+		// Keys with null mean "not configured in neon" - Config::buildOptions() will read
 		// env vars (SENTRY_DSN, APP_ENV, etc.) as fallback when the key is absent.
 		/** @var array<string, mixed> $config */
 		$config = array_filter(

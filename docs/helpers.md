@@ -43,7 +43,7 @@ Bootstrap::flush(2); // wait up to 2 seconds
 ```
 
 **When to use:**
-- CLI scripts, cron jobs, and workers — short-lived processes may exit before the async flush fires
+- CLI scripts, cron jobs, and workers - short-lived processes may exit before the async flush fires
 - After a `\Sentry\captureException()` call in a catch block when you want to guarantee delivery before re-throwing
 - Any context where `async_flush` is disabled
 

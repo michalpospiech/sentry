@@ -98,7 +98,7 @@ final class Config
 			// Keep payload sizes sane
 			'max_value_length' => (int) self::pick($config, 'max_value_length', 1024),
 
-			// HTTP transport timeouts — short defaults so PHP workers do not stall
+			// HTTP transport timeouts - short defaults so PHP workers do not stall
 			// when Sentry/GlitchTip is slow, overloaded, or rate-limiting.
 			// Connection timeout: how long to wait to open the TCP socket.
 			// Request timeout: total time allowed from connect to last byte received.

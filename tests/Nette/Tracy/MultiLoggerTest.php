@@ -79,7 +79,7 @@ class MultiLoggerTest extends Tester\TestCase
 		$multi = new MultiLogger($logger1, $logger2);
 		$result = $multi->log('event', ILogger::WARNING);
 
-		// First non-null wins — logger1 returns '/path1' which must be kept
+		// First non-null wins - logger1 returns '/path1' which must be kept
 		Tester\Assert::same('/path1', $result);
 	}
 

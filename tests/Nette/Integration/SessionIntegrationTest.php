@@ -25,7 +25,7 @@ class SessionIntegrationTest extends Tester\TestCase
 		$this->hub = new Hub(null, $this->scope);
 		SentrySdk::setCurrentHub($this->hub);
 
-		// Bootstrap::tag() guards on self::$initialized — force it true so
+		// Bootstrap::tag() guards on self::$initialized - force it true so
 		// configureScope() forwards the call to the current hub.
 		$ref = new ReflectionProperty(Bootstrap::class, 'initialized');
 		$ref->setAccessible(true);
@@ -65,7 +65,7 @@ class SessionIntegrationTest extends Tester\TestCase
 
 	public function testErrorIsolation(): void
 	{
-		// Hub whose configureScope throws — Bootstrap::tag() must swallow it
+		// Hub whose configureScope throws - Bootstrap::tag() must swallow it
 		$throwingHub = new class extends Hub {
 			public function __construct()
 			{

@@ -4,7 +4,7 @@
 
 ## Web Application (Plain PHP)
 
-Initialize Sentry as early as possible — ideally the very first thing in `public/index.php` or your bootstrap file.
+Initialize Sentry as early as possible - ideally the very first thing in `public/index.php` or your bootstrap file.
 
 ```php
 <?php declare(strict_types=1);
@@ -70,14 +70,14 @@ try {
     $exitCode = 1;
     throw $e;
 } finally {
-    // Always flush at the end of the script — covers warnings, breadcrumbs, etc.
+    // Always flush at the end of the script - covers warnings, breadcrumbs, etc.
     Bootstrap::flush(5);
 }
 
 exit($exitCode);
 ```
 
-> **Tip:** Use a higher `flush_timeout` (e.g., 5 s) for cron jobs — worker occupancy is not a concern in CLI.
+> **Tip:** Use a higher `flush_timeout` (e.g., 5 s) for cron jobs - worker occupancy is not a concern in CLI.
 
 ---
 
@@ -92,7 +92,7 @@ extensions:
     sentry: eSportsCZ\Sentry\Nette\SentryExtension
 
 sentry:
-    # DSN (use env var reference — never hardcode)
+    # DSN (use env var reference - never hardcode)
     dsn: %env.SENTRY_DSN%
 
     # Identification tags (strongly recommended)
@@ -103,7 +103,7 @@ sentry:
     # Drop dev events without removing the DSN
     drop_environments: [dev]
 
-    # Tracy bridge — capture warnings and above
+    # Tracy bridge - capture warnings and above
     captureMessages: true
     captureLevels: [warning, error, exception, critical]
 
@@ -119,7 +119,7 @@ sentry:
 
 **No `public/index.php` changes needed.** The extension wires everything during container compilation.
 
-For user context enrichment (e.g., after login), you can still call `Bootstrap::setUser()` or `Bootstrap::tag()` from a presenter or service — the extension and plain API are fully compatible.
+For user context enrichment (e.g., after login), you can still call `Bootstrap::setUser()` or `Bootstrap::tag()` from a presenter or service - the extension and plain API are fully compatible.
 
 ---
 
@@ -137,7 +137,7 @@ require __DIR__ . '/../vendor/autoload.php';
 Bootstrap::init([
     'service'     => 'my-service',
     'stack'       => 'worker',
-    'async_flush' => false, // disable async flush — we flush manually in the loop
+    'async_flush' => false, // disable async flush - we flush manually in the loop
 ]);
 
 // Signal handler for graceful shutdown
