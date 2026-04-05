@@ -28,10 +28,10 @@ final class Bootstrap
 	private static $initialized = false;
 
 	/** @var list<array{type: string, value: string, level: string, time: float}> */
-	private static array $capturedEvents = [];
+	private static $capturedEvents = [];
 
 	/** @var array<string, string> */
-	private static array $tags = [];
+	private static $tags = [];
 
 	public static function isInitialized(): bool
 	{
