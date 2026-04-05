@@ -16,6 +16,8 @@ use function implode;
 use function is_array;
 use function is_bool;
 use function is_file;
+use function is_float;
+use function number_format;
 use function is_string;
 use function json_decode;
 use function mb_strlen;
@@ -311,6 +313,10 @@ final class SentryPanel implements IBarPanel
 
 		if (is_bool($value)) {
 			return $value ? 'true' : 'false';
+		}
+
+		if (is_float($value)) {
+			return number_format($value, 2, '.', '');
 		}
 
 		if (is_array($value)) {
