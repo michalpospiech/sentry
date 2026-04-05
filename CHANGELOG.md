@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## [2.0.0] - 2026-04-05
 
 ### Added
 - **Nette DI Extension** (`SentryExtension`) - configure the entire Sentry package via neon config; all `Bootstrap::init()` keys are available as neon parameters with env var fallbacks preserved.
@@ -79,6 +79,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - `Bootstrap::setUser()`, `Bootstrap::tag()`, `Bootstrap::flush()` helper methods.
 - `BootstrapTest` and `ConfigTest`.
 
+[2.0.0]: https://bitbucket.org/esportscz/sentry/src/2.0.0
 [1.3.2]: https://bitbucket.org/esportscz/sentry/src/1.3.2
 [1.3.1]: https://bitbucket.org/esportscz/sentry/src/1.3.1
 [1.3.0]: https://bitbucket.org/esportscz/sentry/src/1.3.0
