@@ -108,8 +108,6 @@ class SentryExtensionTest extends TestCase
 		$stripped = array_filter($config, static fn ($v): bool => $v !== null);
 
 		// false survives null-stripping - it is an explicit user choice, not null
-		Tester\Assert::true(array_key_exists('async_flush', $stripped));
-		Tester\Assert::false($stripped['async_flush']);
 		Assert::true(array_key_exists('async_flush', $stripped));
 		Assert::false($stripped['async_flush']);
 	}

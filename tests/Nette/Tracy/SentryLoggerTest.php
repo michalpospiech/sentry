@@ -297,7 +297,6 @@ class SentryLoggerTest extends TestCase
 		// Exceptions are still forwarded even when captureMessages=false
 		$exception = new \RuntimeException('err');
 		$logger->log($exception, ILogger::EXCEPTION);
-		Tester\Assert::count(1, $hub->exceptions);
 		Assert::count(1, $hub->exceptions);
 	}
 
