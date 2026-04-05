@@ -9,6 +9,7 @@ use eSportsCZ\Sentry\Nette\Integration\SecurityIntegration;
 use eSportsCZ\Sentry\Nette\Integration\SessionIntegration;
 use eSportsCZ\Sentry\Nette\Tracy\MultiLogger;
 use eSportsCZ\Sentry\Nette\Tracy\SentryLogger;
+use eSportsCZ\Sentry\Nette\Tracy\SentryPanel;
 use Nette\Application\Application;
 use Nette\DI\CompilerExtension;
 use Nette\DI\Definitions\Reference;
@@ -19,6 +20,7 @@ use Nette\Schema\Expect;
 use Nette\Schema\Schema;
 use Nette\Security\User;
 use Tracy\Debugger;
+use Tracy\IBarPanel;
 use Tracy\ILogger;
 use function array_filter;
 use function assert;
@@ -63,6 +65,7 @@ final class SentryExtension extends CompilerExtension
 			'securityIntegration' => Expect::bool()->default(true),
 			'sessionIntegration' => Expect::bool()->default(true),
 			'performanceMonitoring' => Expect::bool()->default(false),
+			'tracyPanel' => Expect::bool()->default(true),
 		])->castTo('array');
 	}
 
@@ -104,6 +107,12 @@ final class SentryExtension extends CompilerExtension
 		if ($config['performanceMonitoring'] && class_exists(Application::class)) {
 			$builder->addDefinition($this->prefix('performanceMonitor'))
 				->setFactory(PerformanceMonitor::class);
+		}
+
+		if ($config['tracyPanel'] && interface_exists(IBarPanel::class)) {
+			$builder->addDefinition($this->prefix('panel'))
+				->setFactory(SentryPanel::class, [$config, new Reference($this->prefix('sentryLogger'))])
+				->setAutowired(false);
 		}
 	}
 
@@ -183,6 +192,16 @@ final class SentryExtension extends CompilerExtension
 			$class->getMethod('initialize')->addBody(
 				Debugger::class . '::setLogger($this->getService(?));',
 				[$this->prefix('multiLogger')]
+			);
+		}
+
+		if (
+			interface_exists(IBarPanel::class)
+			&& $this->getContainerBuilder()->hasDefinition($this->prefix('panel'))
+		) {
+			$class->getMethod('initialize')->addBody(
+				Debugger::class . '::getBar()->addPanel($this->getService(?));',
+				[$this->prefix('panel')]
 			);
 		}
 	}

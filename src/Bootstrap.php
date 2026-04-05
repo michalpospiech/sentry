@@ -27,6 +27,11 @@ final class Bootstrap
 	/** @var bool */
 	private static $initialized = false;
 
+	public static function isInitialized(): bool
+	{
+		return self::$initialized;
+	}
+
 	/**
 	 * @param array<string, mixed> $config
 	 */

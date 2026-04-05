@@ -112,6 +112,22 @@ class SentryExtensionTest extends TestCase
 		Assert::false($stripped['async_flush']);
 	}
 
+	public function testTracyPanelDefaultEnabled(): void
+	{
+		$schema = $this->extension->getConfigSchema();
+		$config = $this->processor->process($schema, []);
+
+		Assert::true($config['tracyPanel']);
+	}
+
+	public function testTracyPanelCanBeDisabled(): void
+	{
+		$schema = $this->extension->getConfigSchema();
+		$config = $this->processor->process($schema, ['tracyPanel' => false]);
+
+		Assert::false($config['tracyPanel']);
+	}
+
 	public function testAllSchemaKeys(): void
 	{
 		$schema = $this->extension->getConfigSchema();
@@ -147,6 +163,7 @@ class SentryExtensionTest extends TestCase
 			'securityIntegration'    => true,
 			'sessionIntegration'     => true,
 			'performanceMonitoring'  => false,
+			'tracyPanel'             => true,
 		];
 
 		// Should not throw - all documented keys are valid

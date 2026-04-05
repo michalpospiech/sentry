@@ -14,6 +14,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Security Integration** - sets authenticated user's id, email, and roles as Sentry user context on each request; respects `send_default_pii` setting.
 - **Session Integration** - adds `session_id` tag to Sentry events from the current PHP session; requires `nette/http`.
 - **Performance Monitoring** - opt-in via `performanceMonitoring: true`; creates a Sentry transaction per HTTP request named after presenter:action, reads `sentry-trace` header for distributed tracing.
+- **Tracy Bar Panel** - `SentryPanel` displays Sentry status, masked DSN, environment, release, sample rates, enabled integrations, and a table of captured events during the request (max 50 shown); disable via `tracyPanel: false` in neon config.
+- **`Bootstrap::isInitialized()`** - public static getter to check whether Sentry SDK has been initialized.
+- **`SentryLogger::getCapturedEvents()`** - returns list of exceptions and messages forwarded to Sentry during the current request.
 - **Documentation restructured** - README is now a concise hub; detailed docs moved to `docs/` directory (configuration, nette, helpers, troubleshooting, examples).
 
 ### Changed
