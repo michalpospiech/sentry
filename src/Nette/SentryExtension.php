@@ -81,7 +81,8 @@ final class SentryExtension extends CompilerExtension
 			->setAutowired(false);
 
 		$builder->addDefinition($this->prefix('multiLogger'))
-			->setFactory(MultiLogger::class);
+			->setFactory(MultiLogger::class)
+			->setAutowired(false);
 
 		if ($config['applicationIntegration'] && class_exists(Application::class)) {
 			$builder->addDefinition($this->prefix('applicationIntegration'))
