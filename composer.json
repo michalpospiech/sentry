@@ -1,8 +1,7 @@
 {
 	"name": "esportscz/sentry",
-	"version": "1.3.2",
-	"description": "Opinionated Sentry bootstrap for plain PHP apps, CLI scripts, cron jobs & workers — consistent tags, async flush, env-based config.",
-	"description": "Opinionated Sentry bootstrap for PHP apps, CLI scripts, workers & Nette framework — consistent tags, async flush, Tracy bridge, env-based config.",
+	"version": "2.0.0",
+	"description": "Opinionated Sentry bootstrap for PHP apps, CLI scripts, workers & Nette framework - consistent tags, async flush, Tracy bridge with debug panel, env-based config.",
 	"license": "MIT",
 	"type": "library",
 	"keywords": [
@@ -14,7 +13,11 @@
 		"php",
 		"cli",
 		"async-flush",
-		"glitchtip"
+		"glitchtip",
+		"nette",
+		"tracy",
+		"tracy-bar",
+		"debug-panel"
 	],
 	"homepage": "https://bitbucket.org/esportscz/sentry",
 	"support": {
