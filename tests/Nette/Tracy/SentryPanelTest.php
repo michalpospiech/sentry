@@ -38,6 +38,10 @@ class SentryPanelTest extends TestCase
 			'sessionIntegration' => true,
 			'performanceMonitoring' => false,
 			'tracyCapturedEvents' => true,
+			'tracyPanelFields' => [
+				'dsn', 'environment', 'release', 'server_name',
+				'project', 'service', 'sample_rate', 'traces_sample_rate',
+			],
 		], $overrides);
 	}
 

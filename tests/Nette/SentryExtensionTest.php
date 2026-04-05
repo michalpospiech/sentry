@@ -165,6 +165,7 @@ class SentryExtensionTest extends TestCase
 			'performanceMonitoring'  => false,
 			'tracyPanel'             => true,
 			'tracyCapturedEvents'    => true,
+			'tracyPanelFields'       => ['dsn', 'environment'],
 		];
 
 		// Should not throw - all documented keys are valid

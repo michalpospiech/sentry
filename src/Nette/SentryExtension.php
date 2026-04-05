@@ -67,6 +67,15 @@ final class SentryExtension extends CompilerExtension
 			'performanceMonitoring' => Expect::bool()->default(false),
 			'tracyPanel' => Expect::bool()->default(true),
 			'tracyCapturedEvents' => Expect::bool()->default(true),
+			'tracyPanelFields' => Expect::listOf('string')->mergeDefaults(false)->default([
+				'dsn',
+				'environment',
+				'release',
+				'project',
+				'service',
+				'sample_rate',
+				'traces_sample_rate',
+			]),
 		])->castTo('array');
 	}
 

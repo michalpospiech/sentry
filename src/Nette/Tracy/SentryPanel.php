@@ -4,6 +4,7 @@ namespace eSportsCZ\Sentry\Nette\Tracy;
 
 use eSportsCZ\Sentry\Bootstrap;
 use Nette\Utils\Html;
+use Sentry\SentrySdk;
 use Tracy\IBarPanel;
 use function array_key_exists;
 use function array_slice;
@@ -11,13 +12,17 @@ use function count;
 use function date;
 use function dirname;
 use function file_get_contents;
+use function implode;
 use function is_array;
+use function is_bool;
 use function is_file;
 use function is_string;
 use function json_decode;
 use function mb_strlen;
 use function mb_substr;
 use function parse_url;
+use function str_replace;
+use function ucfirst;
 use const PHP_URL_HOST;
 use const PHP_URL_PATH;
 
@@ -98,19 +103,29 @@ final class SentryPanel implements IBarPanel
 	{
 		$table = Html::el('table');
 
+		// Status is always shown first
 		$statusHtml = Bootstrap::isInitialized()
 			? Html::el('span')->style('color:#4caf50')->setText('Initialized')
 			: Html::el('span')->style('color:#f44336')->setText('Not initialized');
-
 		$table->addHtml($this->buildRow('Status', $statusHtml));
-		$table->addHtml($this->buildRow('DSN', $this->buildMaskedDsn($this->configValue('dsn'))));
-		$table->addHtml($this->buildRow('Environment', Html::el()->setText($this->configValue('environment') ?? '-')));
-		$table->addHtml($this->buildRow('Release', Html::el()->setText($this->configValue('release') ?? '-')));
-		$table->addHtml($this->buildRow('Server name', Html::el()->setText($this->configValue('server_name') ?? '-')));
-		$table->addHtml($this->buildRow('Sample rate', Html::el()->setText($this->formatRate('sample_rate'))));
-		$table->addHtml(
-			$this->buildRow('Traces sample rate', Html::el()->setText($this->formatRate('traces_sample_rate')))
-		);
+
+		$fields = $this->config['tracyPanelFields'] ?? [];
+		if (!is_array($fields)) {
+			$fields = [];
+		}
+
+		foreach ($fields as $field) {
+			$label = $this->fieldLabel($field);
+
+			if ($field === 'dsn') {
+				$table->addHtml($this->buildRow($label, $this->buildMaskedDsn($this->configValue('dsn'))));
+
+				continue;
+			}
+
+			$value = $this->configValue($field);
+			$table->addHtml($this->buildRow($label, Html::el()->setText($this->formatValue($value))));
+		}
 
 		return $table;
 	}
@@ -227,7 +242,44 @@ final class SentryPanel implements IBarPanel
 	 */
 	private function configValue(string $key)
 	{
-		return array_key_exists($key, $this->config) ? $this->config[$key] : null;
+		$value = array_key_exists($key, $this->config) ? $this->config[$key] : null;
+
+		if ($value !== null) {
+			return $value;
+		}
+
+		return $this->resolveFromSdk($key);
+	}
+
+	/**
+	 * @return mixed
+	 */
+	private function resolveFromSdk(string $key)
+	{
+		if (!Bootstrap::isInitialized()) {
+			return null;
+		}
+
+		$client = SentrySdk::getCurrentHub()->getClient();
+		if ($client === null) {
+			return null;
+		}
+
+		$options = $client->getOptions();
+
+		return match ($key) {
+			'dsn' => $options->getDsn() !== null ? (string) $options->getDsn() : null,
+			'environment' => $options->getEnvironment(),
+			'release' => $options->getRelease(),
+			'server_name' => $options->getServerName(),
+			'sample_rate' => $options->getSampleRate(),
+			'traces_sample_rate' => $options->getTracesSampleRate(),
+			'send_default_pii' => $options->shouldSendDefaultPii(),
+			'max_value_length' => $options->getMaxValueLength(),
+			'http_connect_timeout' => $options->getHttpConnectTimeout(),
+			'http_timeout' => $options->getHttpTimeout(),
+			default => null,
+		};
 	}
 
 	private function configBool(string $key): bool
@@ -235,11 +287,26 @@ final class SentryPanel implements IBarPanel
 		return (bool) ($this->config[$key] ?? false);
 	}
 
-	private function formatRate(string $key): string
+	private function fieldLabel(string $field): string
 	{
-		$value = $this->configValue($key);
+		return ucfirst(str_replace('_', ' ', $field));
+	}
+
+	/**
+	 * @param mixed $value
+	 */
+	private function formatValue($value): string
+	{
 		if ($value === null) {
 			return '-';
+		}
+
+		if (is_bool($value)) {
+			return $value ? 'true' : 'false';
+		}
+
+		if (is_array($value)) {
+			return count($value) > 0 ? implode(', ', $value) : '-';
 		}
 
 		return (string) $value;
