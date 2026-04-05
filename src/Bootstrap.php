@@ -132,17 +132,17 @@ final class Bootstrap
 				$scope->setTag('php.memory_limit', $memoryLimit);
 			}
 
-			if (self::validateTag($config, 'environment')) {
+			if (is_string($options['environment'] ?? null) && strlen(trim($options['environment'])) > 0) {
 				self::$tags['environment'] = $options['environment'];
 				$scope->setTag('environment', $options['environment']);
 			}
 
-			if (self::validateTag($config, 'release')) {
+			if (is_string($options['release'] ?? null) && strlen(trim($options['release'])) > 0) {
 				self::$tags['release'] = $options['release'];
 				$scope->setTag('release', $options['release']);
 			}
 
-			if (self::validateTag($config, 'server_name')) {
+			if (is_string($options['server_name'] ?? null) && strlen(trim($options['server_name'])) > 0) {
 				self::$tags['server_name'] = $options['server_name'];
 				$scope->setTag('server_name', $options['server_name']);
 			}
