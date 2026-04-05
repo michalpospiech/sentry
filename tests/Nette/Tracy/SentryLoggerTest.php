@@ -3,21 +3,11 @@
 namespace eSportsCZ\Sentry\Tests\Nette\Tracy;
 
 use eSportsCZ\Sentry\Nette\Tracy\SentryLogger;
-use Sentry\Breadcrumb;
-use Sentry\CheckInStatus;
-use Sentry\ClientInterface;
-use Sentry\Event;
-use Sentry\EventHint;
-use Sentry\EventId;
-use Sentry\Integration\IntegrationInterface;
-use Sentry\MonitorConfig;
+use eSportsCZ\Sentry\Tests\Stub\RecordingHub;
+use eSportsCZ\Sentry\Tests\Stub\ThrowingHub;
 use Sentry\Severity;
 use Sentry\SentrySdk;
 use Sentry\State\HubInterface;
-use Sentry\State\Scope;
-use Sentry\Tracing\Span;
-use Sentry\Tracing\Transaction;
-use Sentry\Tracing\TransactionContext;
 use Tester\Assert;
 use Tester\TestCase;
 use Tracy\ILogger;
@@ -41,42 +31,7 @@ class SentryLoggerTest extends TestCase
 
 	public function testCaptureException(): void
 	{
-		$hub = new class implements HubInterface {
-			/** @var list<\Throwable> */
-			public array $exceptions = [];
-			/** @var list<array{string, Severity|null}> */
-			public array $messages = [];
-
-			public function captureException(\Throwable $exception, ?EventHint $hint = null): ?EventId
-			{
-				$this->exceptions[] = $exception;
-				return null;
-			}
-
-			public function captureMessage(string $message, ?Severity $level = null, ?EventHint $hint = null): ?EventId
-			{
-				$this->messages[] = [$message, $level];
-				return null;
-			}
-
-			public function getClient(): ?ClientInterface { return null; }
-			public function getLastEventId(): ?EventId { return null; }
-			public function pushScope(): Scope { return new Scope(); }
-			public function popScope(): bool { return true; }
-			public function withScope(callable $callback): mixed { return null; }
-			public function configureScope(callable $callback): void {}
-			public function bindClient(ClientInterface $client): void {}
-			public function captureEvent(Event $event, ?EventHint $hint = null): ?EventId { return null; }
-			public function captureLastError(?EventHint $hint = null): ?EventId { return null; }
-			public function addBreadcrumb(Breadcrumb $breadcrumb): bool { return true; }
-			public function captureCheckIn(string $slug, CheckInStatus $status, $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
-			public function getIntegration(string $className): ?IntegrationInterface { return null; }
-			public function startTransaction(TransactionContext $context, array $customSamplingContext = []): Transaction { throw new \LogicException('Not implemented'); }
-			public function getTransaction(): ?Transaction { return null; }
-			public function getSpan(): ?Span { return null; }
-			public function setSpan(?Span $span): HubInterface { return $this; }
-		};
-
+		$hub = new RecordingHub();
 		SentrySdk::setCurrentHub($hub);
 
 		$logger = new SentryLogger(true, [ILogger::EXCEPTION]);
@@ -90,42 +45,7 @@ class SentryLoggerTest extends TestCase
 
 	public function testCaptureMessageWithSeverity(): void
 	{
-		$hub = new class implements HubInterface {
-			/** @var list<\Throwable> */
-			public array $exceptions = [];
-			/** @var list<array{string, Severity|null}> */
-			public array $messages = [];
-
-			public function captureException(\Throwable $exception, ?EventHint $hint = null): ?EventId
-			{
-				$this->exceptions[] = $exception;
-				return null;
-			}
-
-			public function captureMessage(string $message, ?Severity $level = null, ?EventHint $hint = null): ?EventId
-			{
-				$this->messages[] = [$message, $level];
-				return null;
-			}
-
-			public function getClient(): ?ClientInterface { return null; }
-			public function getLastEventId(): ?EventId { return null; }
-			public function pushScope(): Scope { return new Scope(); }
-			public function popScope(): bool { return true; }
-			public function withScope(callable $callback): mixed { return null; }
-			public function configureScope(callable $callback): void {}
-			public function bindClient(ClientInterface $client): void {}
-			public function captureEvent(Event $event, ?EventHint $hint = null): ?EventId { return null; }
-			public function captureLastError(?EventHint $hint = null): ?EventId { return null; }
-			public function addBreadcrumb(Breadcrumb $breadcrumb): bool { return true; }
-			public function captureCheckIn(string $slug, CheckInStatus $status, $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
-			public function getIntegration(string $className): ?IntegrationInterface { return null; }
-			public function startTransaction(TransactionContext $context, array $customSamplingContext = []): Transaction { throw new \LogicException('Not implemented'); }
-			public function getTransaction(): ?Transaction { return null; }
-			public function getSpan(): ?Span { return null; }
-			public function setSpan(?Span $span): HubInterface { return $this; }
-		};
-
+		$hub = new RecordingHub();
 		SentrySdk::setCurrentHub($hub);
 
 		$logger = new SentryLogger(true, [ILogger::WARNING]);
@@ -149,47 +69,11 @@ class SentryLoggerTest extends TestCase
 		];
 
 		foreach ($map as $tracyLevel => $expectedSeverity) {
-			$hub = new class implements HubInterface {
-				/** @var list<\Throwable> */
-				public array $exceptions = [];
-				/** @var list<array{string, Severity|null}> */
-				public array $messages = [];
-
-				public function captureException(\Throwable $exception, ?EventHint $hint = null): ?EventId
-				{
-					$this->exceptions[] = $exception;
-					return null;
-				}
-
-				public function captureMessage(string $message, ?Severity $level = null, ?EventHint $hint = null): ?EventId
-				{
-					$this->messages[] = [$message, $level];
-					return null;
-				}
-
-				public function getClient(): ?ClientInterface { return null; }
-				public function getLastEventId(): ?EventId { return null; }
-				public function pushScope(): Scope { return new Scope(); }
-				public function popScope(): bool { return true; }
-				public function withScope(callable $callback): mixed { return null; }
-				public function configureScope(callable $callback): void {}
-				public function bindClient(ClientInterface $client): void {}
-				public function captureEvent(Event $event, ?EventHint $hint = null): ?EventId { return null; }
-				public function captureLastError(?EventHint $hint = null): ?EventId { return null; }
-				public function addBreadcrumb(Breadcrumb $breadcrumb): bool { return true; }
-				public function captureCheckIn(string $slug, CheckInStatus $status, $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
-				public function getIntegration(string $className): ?IntegrationInterface { return null; }
-				public function startTransaction(TransactionContext $context, array $customSamplingContext = []): Transaction { throw new \LogicException('Not implemented'); }
-				public function getTransaction(): ?Transaction { return null; }
-				public function getSpan(): ?Span { return null; }
-				public function setSpan(?Span $span): HubInterface { return $this; }
-			};
-
+			$hub = new RecordingHub();
 			SentrySdk::setCurrentHub($hub);
 			$logger = new SentryLogger(true, [$tracyLevel]);
 
 			if ($tracyLevel === ILogger::EXCEPTION) {
-				// EXCEPTION level routes to captureException, not captureMessage
 				$logger->log(new \RuntimeException('test'), $tracyLevel);
 				Assert::count(1, $hub->exceptions);
 			} else {
@@ -202,45 +86,9 @@ class SentryLoggerTest extends TestCase
 
 	public function testCaptureLevelsFilter(): void
 	{
-		$hub = new class implements HubInterface {
-			/** @var list<\Throwable> */
-			public array $exceptions = [];
-			/** @var list<array{string, Severity|null}> */
-			public array $messages = [];
-
-			public function captureException(\Throwable $exception, ?EventHint $hint = null): ?EventId
-			{
-				$this->exceptions[] = $exception;
-				return null;
-			}
-
-			public function captureMessage(string $message, ?Severity $level = null, ?EventHint $hint = null): ?EventId
-			{
-				$this->messages[] = [$message, $level];
-				return null;
-			}
-
-			public function getClient(): ?ClientInterface { return null; }
-			public function getLastEventId(): ?EventId { return null; }
-			public function pushScope(): Scope { return new Scope(); }
-			public function popScope(): bool { return true; }
-			public function withScope(callable $callback): mixed { return null; }
-			public function configureScope(callable $callback): void {}
-			public function bindClient(ClientInterface $client): void {}
-			public function captureEvent(Event $event, ?EventHint $hint = null): ?EventId { return null; }
-			public function captureLastError(?EventHint $hint = null): ?EventId { return null; }
-			public function addBreadcrumb(Breadcrumb $breadcrumb): bool { return true; }
-			public function captureCheckIn(string $slug, CheckInStatus $status, $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
-			public function getIntegration(string $className): ?IntegrationInterface { return null; }
-			public function startTransaction(TransactionContext $context, array $customSamplingContext = []): Transaction { throw new \LogicException('Not implemented'); }
-			public function getTransaction(): ?Transaction { return null; }
-			public function getSpan(): ?Span { return null; }
-			public function setSpan(?Span $span): HubInterface { return $this; }
-		};
-
+		$hub = new RecordingHub();
 		SentrySdk::setCurrentHub($hub);
 
-		// Only 'error' in captureLevels - WARNING must be silently dropped
 		$logger = new SentryLogger(true, [ILogger::ERROR]);
 		$logger->log('msg', ILogger::WARNING);
 
@@ -250,51 +98,14 @@ class SentryLoggerTest extends TestCase
 
 	public function testCaptureMessagesDisabled(): void
 	{
-		$hub = new class implements HubInterface {
-			/** @var list<\Throwable> */
-			public array $exceptions = [];
-			/** @var list<array{string, Severity|null}> */
-			public array $messages = [];
-
-			public function captureException(\Throwable $exception, ?EventHint $hint = null): ?EventId
-			{
-				$this->exceptions[] = $exception;
-				return null;
-			}
-
-			public function captureMessage(string $message, ?Severity $level = null, ?EventHint $hint = null): ?EventId
-			{
-				$this->messages[] = [$message, $level];
-				return null;
-			}
-
-			public function getClient(): ?ClientInterface { return null; }
-			public function getLastEventId(): ?EventId { return null; }
-			public function pushScope(): Scope { return new Scope(); }
-			public function popScope(): bool { return true; }
-			public function withScope(callable $callback): mixed { return null; }
-			public function configureScope(callable $callback): void {}
-			public function bindClient(ClientInterface $client): void {}
-			public function captureEvent(Event $event, ?EventHint $hint = null): ?EventId { return null; }
-			public function captureLastError(?EventHint $hint = null): ?EventId { return null; }
-			public function addBreadcrumb(Breadcrumb $breadcrumb): bool { return true; }
-			public function captureCheckIn(string $slug, CheckInStatus $status, $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
-			public function getIntegration(string $className): ?IntegrationInterface { return null; }
-			public function startTransaction(TransactionContext $context, array $customSamplingContext = []): Transaction { throw new \LogicException('Not implemented'); }
-			public function getTransaction(): ?Transaction { return null; }
-			public function getSpan(): ?Span { return null; }
-			public function setSpan(?Span $span): HubInterface { return $this; }
-		};
-
+		$hub = new RecordingHub();
 		SentrySdk::setCurrentHub($hub);
 
-		// captureMessages=false: string messages must NOT be forwarded
 		$logger = new SentryLogger(false, [ILogger::WARNING, ILogger::EXCEPTION]);
 
 		$logger->log('msg', ILogger::WARNING);
 		Assert::count(0, $hub->messages);
 
-		// Exceptions are still forwarded even when captureMessages=false
 		$exception = new \RuntimeException('err');
 		$logger->log($exception, ILogger::EXCEPTION);
 		Assert::count(1, $hub->exceptions);
@@ -308,42 +119,7 @@ class SentryLoggerTest extends TestCase
 
 	public function testCapturedEventsTrackingForException(): void
 	{
-		$hub = new class implements HubInterface {
-			/** @var list<\Throwable> */
-			public array $exceptions = [];
-			/** @var list<array{string, Severity|null}> */
-			public array $messages = [];
-
-			public function captureException(\Throwable $exception, ?EventHint $hint = null): ?EventId
-			{
-				$this->exceptions[] = $exception;
-				return null;
-			}
-
-			public function captureMessage(string $message, ?Severity $level = null, ?EventHint $hint = null): ?EventId
-			{
-				$this->messages[] = [$message, $level];
-				return null;
-			}
-
-			public function getClient(): ?ClientInterface { return null; }
-			public function getLastEventId(): ?EventId { return null; }
-			public function pushScope(): Scope { return new Scope(); }
-			public function popScope(): bool { return true; }
-			public function withScope(callable $callback): mixed { return null; }
-			public function configureScope(callable $callback): void {}
-			public function bindClient(ClientInterface $client): void {}
-			public function captureEvent(Event $event, ?EventHint $hint = null): ?EventId { return null; }
-			public function captureLastError(?EventHint $hint = null): ?EventId { return null; }
-			public function addBreadcrumb(Breadcrumb $breadcrumb): bool { return true; }
-			public function captureCheckIn(string $slug, CheckInStatus $status, $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
-			public function getIntegration(string $className): ?IntegrationInterface { return null; }
-			public function startTransaction(TransactionContext $context, array $customSamplingContext = []): Transaction { throw new \LogicException('Not implemented'); }
-			public function getTransaction(): ?Transaction { return null; }
-			public function getSpan(): ?Span { return null; }
-			public function setSpan(?Span $span): HubInterface { return $this; }
-		};
-
+		$hub = new RecordingHub();
 		SentrySdk::setCurrentHub($hub);
 
 		$logger = new SentryLogger(true, [ILogger::EXCEPTION]);
@@ -359,42 +135,7 @@ class SentryLoggerTest extends TestCase
 
 	public function testCapturedEventsTrackingForMessage(): void
 	{
-		$hub = new class implements HubInterface {
-			/** @var list<\Throwable> */
-			public array $exceptions = [];
-			/** @var list<array{string, Severity|null}> */
-			public array $messages = [];
-
-			public function captureException(\Throwable $exception, ?EventHint $hint = null): ?EventId
-			{
-				$this->exceptions[] = $exception;
-				return null;
-			}
-
-			public function captureMessage(string $message, ?Severity $level = null, ?EventHint $hint = null): ?EventId
-			{
-				$this->messages[] = [$message, $level];
-				return null;
-			}
-
-			public function getClient(): ?ClientInterface { return null; }
-			public function getLastEventId(): ?EventId { return null; }
-			public function pushScope(): Scope { return new Scope(); }
-			public function popScope(): bool { return true; }
-			public function withScope(callable $callback): mixed { return null; }
-			public function configureScope(callable $callback): void {}
-			public function bindClient(ClientInterface $client): void {}
-			public function captureEvent(Event $event, ?EventHint $hint = null): ?EventId { return null; }
-			public function captureLastError(?EventHint $hint = null): ?EventId { return null; }
-			public function addBreadcrumb(Breadcrumb $breadcrumb): bool { return true; }
-			public function captureCheckIn(string $slug, CheckInStatus $status, $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
-			public function getIntegration(string $className): ?IntegrationInterface { return null; }
-			public function startTransaction(TransactionContext $context, array $customSamplingContext = []): Transaction { throw new \LogicException('Not implemented'); }
-			public function getTransaction(): ?Transaction { return null; }
-			public function getSpan(): ?Span { return null; }
-			public function setSpan(?Span $span): HubInterface { return $this; }
-		};
-
+		$hub = new RecordingHub();
 		SentrySdk::setCurrentHub($hub);
 
 		$logger = new SentryLogger(true, [ILogger::WARNING]);
@@ -409,42 +150,7 @@ class SentryLoggerTest extends TestCase
 
 	public function testCapturedEventsNotRecordedForFilteredLevel(): void
 	{
-		$hub = new class implements HubInterface {
-			/** @var list<\Throwable> */
-			public array $exceptions = [];
-			/** @var list<array{string, Severity|null}> */
-			public array $messages = [];
-
-			public function captureException(\Throwable $exception, ?EventHint $hint = null): ?EventId
-			{
-				$this->exceptions[] = $exception;
-				return null;
-			}
-
-			public function captureMessage(string $message, ?Severity $level = null, ?EventHint $hint = null): ?EventId
-			{
-				$this->messages[] = [$message, $level];
-				return null;
-			}
-
-			public function getClient(): ?ClientInterface { return null; }
-			public function getLastEventId(): ?EventId { return null; }
-			public function pushScope(): Scope { return new Scope(); }
-			public function popScope(): bool { return true; }
-			public function withScope(callable $callback): mixed { return null; }
-			public function configureScope(callable $callback): void {}
-			public function bindClient(ClientInterface $client): void {}
-			public function captureEvent(Event $event, ?EventHint $hint = null): ?EventId { return null; }
-			public function captureLastError(?EventHint $hint = null): ?EventId { return null; }
-			public function addBreadcrumb(Breadcrumb $breadcrumb): bool { return true; }
-			public function captureCheckIn(string $slug, CheckInStatus $status, $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
-			public function getIntegration(string $className): ?IntegrationInterface { return null; }
-			public function startTransaction(TransactionContext $context, array $customSamplingContext = []): Transaction { throw new \LogicException('Not implemented'); }
-			public function getTransaction(): ?Transaction { return null; }
-			public function getSpan(): ?Span { return null; }
-			public function setSpan(?Span $span): HubInterface { return $this; }
-		};
-
+		$hub = new RecordingHub();
 		SentrySdk::setCurrentHub($hub);
 
 		$logger = new SentryLogger(true, [ILogger::ERROR]);
@@ -455,36 +161,7 @@ class SentryLoggerTest extends TestCase
 
 	public function testCapturedEventsNotRecordedWhenHubThrows(): void
 	{
-		$throwingHub = new class implements HubInterface {
-			public function captureException(\Throwable $exception, ?EventHint $hint = null): ?EventId
-			{
-				throw new \RuntimeException('Hub failure');
-			}
-
-			public function captureMessage(string $message, ?Severity $level = null, ?EventHint $hint = null): ?EventId
-			{
-				throw new \RuntimeException('Hub failure');
-			}
-
-			public function getClient(): ?ClientInterface { return null; }
-			public function getLastEventId(): ?EventId { return null; }
-			public function pushScope(): Scope { return new Scope(); }
-			public function popScope(): bool { return true; }
-			public function withScope(callable $callback): mixed { return null; }
-			public function configureScope(callable $callback): void {}
-			public function bindClient(ClientInterface $client): void {}
-			public function captureEvent(Event $event, ?EventHint $hint = null): ?EventId { return null; }
-			public function captureLastError(?EventHint $hint = null): ?EventId { return null; }
-			public function addBreadcrumb(Breadcrumb $breadcrumb): bool { return true; }
-			public function captureCheckIn(string $slug, CheckInStatus $status, $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
-			public function getIntegration(string $className): ?IntegrationInterface { return null; }
-			public function startTransaction(TransactionContext $context, array $customSamplingContext = []): Transaction { throw new \LogicException('Not implemented'); }
-			public function getTransaction(): ?Transaction { return null; }
-			public function getSpan(): ?Span { return null; }
-			public function setSpan(?Span $span): HubInterface { return $this; }
-		};
-
-		SentrySdk::setCurrentHub($throwingHub);
+		SentrySdk::setCurrentHub(new ThrowingHub());
 
 		$logger = new SentryLogger(true, [ILogger::EXCEPTION, ILogger::WARNING]);
 		$logger->log(new \RuntimeException('err'), ILogger::EXCEPTION);
@@ -495,40 +172,10 @@ class SentryLoggerTest extends TestCase
 
 	public function testErrorIsolation(): void
 	{
-		$throwingHub = new class implements HubInterface {
-			public function captureException(\Throwable $exception, ?EventHint $hint = null): ?EventId
-			{
-				throw new \RuntimeException('Hub internal failure');
-			}
-
-			public function captureMessage(string $message, ?Severity $level = null, ?EventHint $hint = null): ?EventId
-			{
-				throw new \RuntimeException('Hub internal failure');
-			}
-
-			public function getClient(): ?ClientInterface { return null; }
-			public function getLastEventId(): ?EventId { return null; }
-			public function pushScope(): Scope { return new Scope(); }
-			public function popScope(): bool { return true; }
-			public function withScope(callable $callback): mixed { return null; }
-			public function configureScope(callable $callback): void {}
-			public function bindClient(ClientInterface $client): void {}
-			public function captureEvent(Event $event, ?EventHint $hint = null): ?EventId { return null; }
-			public function captureLastError(?EventHint $hint = null): ?EventId { return null; }
-			public function addBreadcrumb(Breadcrumb $breadcrumb): bool { return true; }
-			public function captureCheckIn(string $slug, CheckInStatus $status, $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
-			public function getIntegration(string $className): ?IntegrationInterface { return null; }
-			public function startTransaction(TransactionContext $context, array $customSamplingContext = []): Transaction { throw new \LogicException('Not implemented'); }
-			public function getTransaction(): ?Transaction { return null; }
-			public function getSpan(): ?Span { return null; }
-			public function setSpan(?Span $span): HubInterface { return $this; }
-		};
-
-		SentrySdk::setCurrentHub($throwingHub);
+		SentrySdk::setCurrentHub(new ThrowingHub());
 
 		$logger = new SentryLogger(true, [ILogger::EXCEPTION, ILogger::WARNING]);
 
-		// SentryLogger must never propagate hub exceptions - it must swallow them
 		$result = $logger->log(new \RuntimeException('err'), ILogger::EXCEPTION);
 		Assert::null($result);
 

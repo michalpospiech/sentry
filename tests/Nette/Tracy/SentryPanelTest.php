@@ -4,21 +4,9 @@ namespace eSportsCZ\Sentry\Tests\Nette\Tracy;
 
 use eSportsCZ\Sentry\Nette\Tracy\SentryLogger;
 use eSportsCZ\Sentry\Nette\Tracy\SentryPanel;
-use Sentry\Breadcrumb;
-use Sentry\CheckInStatus;
-use Sentry\ClientInterface;
-use Sentry\Event;
-use Sentry\EventHint;
-use Sentry\EventId;
-use Sentry\Integration\IntegrationInterface;
-use Sentry\MonitorConfig;
+use eSportsCZ\Sentry\Tests\Stub\RecordingHub;
 use Sentry\SentrySdk;
-use Sentry\Severity;
 use Sentry\State\HubInterface;
-use Sentry\State\Scope;
-use Sentry\Tracing\Span;
-use Sentry\Tracing\Transaction;
-use Sentry\Tracing\TransactionContext;
 use Tester\Assert;
 use Tester\TestCase;
 use Tracy\ILogger;
@@ -40,30 +28,10 @@ class SentryPanelTest extends TestCase
 		SentrySdk::setCurrentHub($this->originalHub);
 	}
 
-	private function createWorkingHub(): HubInterface
-	{
-		return new class implements HubInterface {
-			public function captureException(\Throwable $exception, ?EventHint $hint = null): ?EventId { return null; }
-			public function captureMessage(string $message, ?Severity $level = null, ?EventHint $hint = null): ?EventId { return null; }
-			public function getClient(): ?ClientInterface { return null; }
-			public function getLastEventId(): ?EventId { return null; }
-			public function pushScope(): Scope { return new Scope(); }
-			public function popScope(): bool { return true; }
-			public function withScope(callable $callback): mixed { return null; }
-			public function configureScope(callable $callback): void {}
-			public function bindClient(ClientInterface $client): void {}
-			public function captureEvent(Event $event, ?EventHint $hint = null): ?EventId { return null; }
-			public function captureLastError(?EventHint $hint = null): ?EventId { return null; }
-			public function addBreadcrumb(Breadcrumb $breadcrumb): bool { return true; }
-			public function captureCheckIn(string $slug, CheckInStatus $status, $duration = null, ?MonitorConfig $monitorConfig = null, ?string $checkInId = null): ?string { return null; }
-			public function getIntegration(string $className): ?IntegrationInterface { return null; }
-			public function startTransaction(TransactionContext $context, array $customSamplingContext = []): Transaction { throw new \LogicException('Not implemented'); }
-			public function getTransaction(): ?Transaction { return null; }
-			public function getSpan(): ?Span { return null; }
-			public function setSpan(?Span $span): HubInterface { return $this; }
-		};
-	}
-
+	/**
+	 * @param array<string, mixed> $overrides
+	 * @return array<string, mixed>
+	 */
 	private function createConfig(array $overrides = []): array
 	{
 		return array_merge([
@@ -101,7 +69,7 @@ class SentryPanelTest extends TestCase
 
 	public function testGetTabShowsEventCount(): void
 	{
-		SentrySdk::setCurrentHub($this->createWorkingHub());
+		SentrySdk::setCurrentHub(new RecordingHub());
 
 		$logger = new SentryLogger(true, [ILogger::ERROR, ILogger::EXCEPTION]);
 		$logger->log(new \RuntimeException('err1'), ILogger::EXCEPTION);
@@ -174,7 +142,7 @@ class SentryPanelTest extends TestCase
 
 	public function testEventTableLimit(): void
 	{
-		SentrySdk::setCurrentHub($this->createWorkingHub());
+		SentrySdk::setCurrentHub(new RecordingHub());
 
 		$logger = new SentryLogger(true, [ILogger::ERROR]);
 		for ($i = 0; $i < 60; $i++) {
