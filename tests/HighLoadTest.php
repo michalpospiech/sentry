@@ -1,7 +1,13 @@
 <?php
 declare(strict_types=1);
 
+namespace eSportsCZ\Sentry\Tests;
+
 use eSportsCZ\Sentry\Bootstrap;
+use RuntimeException;
+use Tester\Assert;
+use Tester\TestCase;
+use Sentry;
 
 require __DIR__ . '/bootstrap.php';
 
@@ -16,7 +22,7 @@ require __DIR__ . '/bootstrap.php';
  * (returns null), so no real HTTP traffic is produced. This makes the test deterministic and
  * environment-independent.
  */
-class HighLoadTest extends Tester\TestCase
+class HighLoadTest extends TestCase
 {
 
 	private const EVENT_COUNT = 200;
@@ -55,13 +61,13 @@ class HighLoadTest extends Tester\TestCase
 
 		$elapsed = microtime(true) - $start;
 
-		Tester\Assert::same(
+		Assert::same(
 			self::EVENT_COUNT,
 			$intercepted,
 			'All captured events must pass through before_send.'
 		);
 
-		Tester\Assert::true(
+		Assert::true(
 			$elapsed < self::MAX_CAPTURE_SECONDS,
 			sprintf(
 				'%d captures took %.4fs - expected < %.1fs. Captures should never block on network IO.',

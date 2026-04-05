@@ -1,19 +1,24 @@
 <?php
 declare(strict_types=1);
 
+namespace eSportsCZ\Sentry\Tests\Nette\Integration;
+
 use eSportsCZ\Sentry\Nette\Integration\PerformanceMonitor;
 use Nette\Application\Application;
 use Nette\Application\Request;
 use Nette\Http\IRequest;
 use Nette\Http\UrlScript;
+use RuntimeException;
 use Sentry\ClientBuilder;
 use Sentry\SentrySdk;
 use Sentry\State\Hub;
 use Sentry\Tracing\SpanStatus;
+use Tester\Assert;
+use Tester\TestCase;
 
 require __DIR__ . '/../../bootstrap.php';
 
-class PerformanceMonitorTest extends Tester\TestCase
+class PerformanceMonitorTest extends TestCase
 {
 
 	/** @var Hub */
@@ -166,7 +171,7 @@ class PerformanceMonitorTest extends Tester\TestCase
 
 		$monitor->onRequest($app, $request);
 
-		Tester\Assert::notNull($this->hub->getSpan());
+		Assert::notNull($this->hub->getSpan());
 	}
 
 	public function testTransactionNaming(): void
@@ -178,8 +183,8 @@ class PerformanceMonitorTest extends Tester\TestCase
 		$monitor->onRequest($app, $request);
 
 		$span = $this->hub->getSpan();
-		Tester\Assert::notNull($span);
-		Tester\Assert::same('Homepage:detail', $span->getName());
+		Assert::notNull($span);
+		Assert::same('Homepage:detail', $span->getName());
 	}
 
 	public function testTransactionOp(): void
@@ -191,8 +196,8 @@ class PerformanceMonitorTest extends Tester\TestCase
 		$monitor->onRequest($app, $request);
 
 		$span = $this->hub->getSpan();
-		Tester\Assert::notNull($span);
-		Tester\Assert::same('http.server', $span->getOp());
+		Assert::notNull($span);
+		Assert::same('http.server', $span->getOp());
 	}
 
 	public function testDefaultAction(): void
@@ -205,8 +210,8 @@ class PerformanceMonitorTest extends Tester\TestCase
 		$monitor->onRequest($app, $request);
 
 		$span = $this->hub->getSpan();
-		Tester\Assert::notNull($span);
-		Tester\Assert::same('Admin:Dashboard:default', $span->getName());
+		Assert::notNull($span);
+		Assert::same('Admin:Dashboard:default', $span->getName());
 	}
 
 	public function testSentryTraceHeader(): void
@@ -223,9 +228,9 @@ class PerformanceMonitorTest extends Tester\TestCase
 		$monitor->onRequest($app, $request);
 
 		$span = $this->hub->getSpan();
-		Tester\Assert::notNull($span);
+		Assert::notNull($span);
 		// Transaction is created (sentry-trace was read and passed to continueTrace)
-		Tester\Assert::same('Homepage:default', $span->getName());
+		Assert::same('Homepage:default', $span->getName());
 	}
 
 	public function testOnErrorSetsStatus(): void
@@ -238,11 +243,11 @@ class PerformanceMonitorTest extends Tester\TestCase
 
 		/** @var \Sentry\Tracing\Transaction $transaction */
 		$transaction = $this->hub->getSpan();
-		Tester\Assert::notNull($transaction);
+		Assert::notNull($transaction);
 
 		$monitor->onError($app, new RuntimeException('Test error'));
 
-		Tester\Assert::same(SpanStatus::internalError(), $transaction->getStatus());
+		Assert::same(SpanStatus::internalError(), $transaction->getStatus());
 	}
 
 	public function testOnShutdownFinishesTransaction(): void
@@ -252,12 +257,12 @@ class PerformanceMonitorTest extends Tester\TestCase
 		$request = new Request('Homepage', 'GET', ['action' => 'default']);
 
 		$monitor->onRequest($app, $request);
-		Tester\Assert::notNull($this->hub->getSpan());
+		Assert::notNull($this->hub->getSpan());
 
 		$monitor->onShutdown($app);
 
 		// After shutdown, hub span is cleared to null
-		Tester\Assert::null($this->hub->getSpan());
+		Assert::null($this->hub->getSpan());
 	}
 
 	public function testOnShutdownWithExceptionSetsErrorStatus(): void
@@ -270,14 +275,14 @@ class PerformanceMonitorTest extends Tester\TestCase
 
 		/** @var \Sentry\Tracing\Transaction $transaction */
 		$transaction = $this->hub->getSpan();
-		Tester\Assert::notNull($transaction);
+		Assert::notNull($transaction);
 
 		$monitor->onShutdown($app, new RuntimeException('Shutdown error'));
 
 		// Transaction is finished (span cleared)
-		Tester\Assert::null($this->hub->getSpan());
+		Assert::null($this->hub->getSpan());
 		// Status was set to internal_error before finishing
-		Tester\Assert::same(SpanStatus::internalError(), $transaction->getStatus());
+		Assert::same(SpanStatus::internalError(), $transaction->getStatus());
 	}
 
 	public function testOnShutdownWithoutTransactionIsNoop(): void
@@ -287,7 +292,7 @@ class PerformanceMonitorTest extends Tester\TestCase
 
 		// onShutdown without prior onRequest() must not throw
 		$monitor->onShutdown($app);
-		Tester\Assert::true(true);
+		Assert::true(true);
 	}
 
 	public function testOnShutdownWithExceptionDoesNotOverrideExistingStatus(): void
@@ -302,11 +307,11 @@ class PerformanceMonitorTest extends Tester\TestCase
 
 		/** @var \Sentry\Tracing\Transaction $transaction */
 		$transaction = $this->hub->getSpan();
-		Tester\Assert::same(SpanStatus::internalError(), $transaction->getStatus());
+		Assert::same(SpanStatus::internalError(), $transaction->getStatus());
 
 		// onShutdown with exception should not throw (status already set)
 		$monitor->onShutdown($app, new RuntimeException('shutdown error'));
-		Tester\Assert::null($this->hub->getSpan());
+		Assert::null($this->hub->getSpan());
 	}
 
 	public function testErrorIsolation(): void
@@ -407,7 +412,7 @@ class PerformanceMonitorTest extends Tester\TestCase
 
 		// Must not throw - all exceptions swallowed
 		$monitor->onRequest($app, $request);
-		Tester\Assert::true(true);
+		Assert::true(true);
 	}
 
 }

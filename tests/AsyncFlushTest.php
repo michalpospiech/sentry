@@ -1,11 +1,15 @@
 <?php
 declare(strict_types=1);
 
+namespace eSportsCZ\Sentry\Tests;
+
 use eSportsCZ\Sentry\Bootstrap;
+use Tester\Assert;
+use Tester\TestCase;
 
 require __DIR__ . '/bootstrap.php';
 
-class AsyncFlushTest extends Tester\TestCase
+class AsyncFlushTest extends TestCase
 {
 
 	/**
@@ -20,7 +24,7 @@ class AsyncFlushTest extends Tester\TestCase
 			'service' => 'test-service',
 		]);
 
-		Tester\Assert::null($hub);
+		Assert::null($hub);
 	}
 
 	/**
@@ -38,7 +42,7 @@ class AsyncFlushTest extends Tester\TestCase
 			'service' => 'test-service',
 		]);
 
-		Tester\Assert::notNull($hub);
+		Assert::notNull($hub);
 	}
 
 	private static function clearEnv(): void

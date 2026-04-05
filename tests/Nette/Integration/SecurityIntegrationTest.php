@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+namespace eSportsCZ\Sentry\Tests\Nette\Integration;
+
 use eSportsCZ\Sentry\Nette\Integration\SecurityIntegration;
 use Nette\Security\IIdentity;
 use Nette\Security\SimpleIdentity;
@@ -9,10 +11,12 @@ use Nette\Security\UserStorage;
 use Sentry\SentrySdk;
 use Sentry\State\Hub;
 use Sentry\State\Scope;
+use Tester\Assert;
+use Tester\TestCase;
 
 require __DIR__ . '/../../bootstrap.php';
 
-class SecurityIntegrationTest extends Tester\TestCase
+class SecurityIntegrationTest extends TestCase
 {
 
 	/** @var Scope */
@@ -37,8 +41,8 @@ class SecurityIntegrationTest extends Tester\TestCase
 		$integration->enrich();
 
 		$userData = $this->scope->getUser();
-		Tester\Assert::notNull($userData);
-		Tester\Assert::same('42', $userData->getId());
+		Assert::notNull($userData);
+		Assert::same('42', $userData->getId());
 	}
 
 	public function testSendDefaultPiiIncludesEmailAndRoles(): void
@@ -50,9 +54,9 @@ class SecurityIntegrationTest extends Tester\TestCase
 		$integration->enrich();
 
 		$userData = $this->scope->getUser();
-		Tester\Assert::notNull($userData);
-		Tester\Assert::same('123', $userData->getId());
-		Tester\Assert::same('test@example.com', $userData->getEmail());
+		Assert::notNull($userData);
+		Assert::same('123', $userData->getId());
+		Assert::same('test@example.com', $userData->getEmail());
 	}
 
 	public function testSendDefaultPiiFalseExcludesEmail(): void
@@ -64,9 +68,9 @@ class SecurityIntegrationTest extends Tester\TestCase
 		$integration->enrich();
 
 		$userData = $this->scope->getUser();
-		Tester\Assert::notNull($userData);
-		Tester\Assert::same('99', $userData->getId());
-		Tester\Assert::null($userData->getEmail());
+		Assert::notNull($userData);
+		Assert::same('99', $userData->getId());
+		Assert::null($userData->getEmail());
 	}
 
 	public function testAnonymousUserSkipped(): void
@@ -76,7 +80,7 @@ class SecurityIntegrationTest extends Tester\TestCase
 
 		$integration->enrich();
 
-		Tester\Assert::null($this->scope->getUser());
+		Assert::null($this->scope->getUser());
 	}
 
 	public function testNullIdentitySkipped(): void
@@ -86,7 +90,7 @@ class SecurityIntegrationTest extends Tester\TestCase
 
 		$integration->enrich();
 
-		Tester\Assert::null($this->scope->getUser());
+		Assert::null($this->scope->getUser());
 	}
 
 	public function testErrorIsolation(): void
@@ -110,7 +114,7 @@ class SecurityIntegrationTest extends Tester\TestCase
 		$integration = new SecurityIntegration($user, false);
 
 		$integration->enrich();
-		Tester\Assert::true(true);
+		Assert::true(true);
 	}
 
 	private function makeUser(bool $isLoggedIn, ?IIdentity $identity): User

@@ -1,5 +1,7 @@
 <?php declare(strict_types=1);
 
+namespace eSportsCZ\Sentry\Tests\Nette\Tracy;
+
 use eSportsCZ\Sentry\Nette\Tracy\SentryLogger;
 use Sentry\Breadcrumb;
 use Sentry\CheckInStatus;
@@ -16,11 +18,13 @@ use Sentry\State\Scope;
 use Sentry\Tracing\Span;
 use Sentry\Tracing\Transaction;
 use Sentry\Tracing\TransactionContext;
+use Tester\Assert;
+use Tester\TestCase;
 use Tracy\ILogger;
 
 require __DIR__ . '/../../bootstrap.php';
 
-class SentryLoggerTest extends Tester\TestCase
+class SentryLoggerTest extends TestCase
 {
 
 	private HubInterface $originalHub;
@@ -79,9 +83,9 @@ class SentryLoggerTest extends Tester\TestCase
 		$exception = new \RuntimeException('x');
 		$logger->log($exception, ILogger::EXCEPTION);
 
-		Tester\Assert::count(1, $hub->exceptions);
-		Tester\Assert::same($exception, $hub->exceptions[0]);
-		Tester\Assert::count(0, $hub->messages);
+		Assert::count(1, $hub->exceptions);
+		Assert::same($exception, $hub->exceptions[0]);
+		Assert::count(0, $hub->messages);
 	}
 
 	public function testCaptureMessageWithSeverity(): void
@@ -127,9 +131,9 @@ class SentryLoggerTest extends Tester\TestCase
 		$logger = new SentryLogger(true, [ILogger::WARNING]);
 		$logger->log('msg', ILogger::WARNING);
 
-		Tester\Assert::count(1, $hub->messages);
-		Tester\Assert::same('msg', $hub->messages[0][0]);
-		Tester\Assert::same((string) Severity::warning(), (string) $hub->messages[0][1]);
+		Assert::count(1, $hub->messages);
+		Assert::same('msg', $hub->messages[0][0]);
+		Assert::same((string) Severity::warning(), (string) $hub->messages[0][1]);
 	}
 
 	public function testSeverityMapping(): void
@@ -187,11 +191,11 @@ class SentryLoggerTest extends Tester\TestCase
 			if ($tracyLevel === ILogger::EXCEPTION) {
 				// EXCEPTION level routes to captureException, not captureMessage
 				$logger->log(new \RuntimeException('test'), $tracyLevel);
-				Tester\Assert::count(1, $hub->exceptions);
+				Assert::count(1, $hub->exceptions);
 			} else {
 				$logger->log('test message', $tracyLevel);
-				Tester\Assert::count(1, $hub->messages, "Expected 1 message for level {$tracyLevel}");
-				Tester\Assert::same($expectedSeverity, (string) $hub->messages[0][1], "Severity mismatch for level {$tracyLevel}");
+				Assert::count(1, $hub->messages, "Expected 1 message for level {$tracyLevel}");
+				Assert::same($expectedSeverity, (string) $hub->messages[0][1], "Severity mismatch for level {$tracyLevel}");
 			}
 		}
 	}
@@ -240,8 +244,8 @@ class SentryLoggerTest extends Tester\TestCase
 		$logger = new SentryLogger(true, [ILogger::ERROR]);
 		$logger->log('msg', ILogger::WARNING);
 
-		Tester\Assert::count(0, $hub->messages);
-		Tester\Assert::count(0, $hub->exceptions);
+		Assert::count(0, $hub->messages);
+		Assert::count(0, $hub->exceptions);
 	}
 
 	public function testCaptureMessagesDisabled(): void
@@ -288,12 +292,13 @@ class SentryLoggerTest extends Tester\TestCase
 		$logger = new SentryLogger(false, [ILogger::WARNING, ILogger::EXCEPTION]);
 
 		$logger->log('msg', ILogger::WARNING);
-		Tester\Assert::count(0, $hub->messages);
+		Assert::count(0, $hub->messages);
 
 		// Exceptions are still forwarded even when captureMessages=false
 		$exception = new \RuntimeException('err');
 		$logger->log($exception, ILogger::EXCEPTION);
 		Tester\Assert::count(1, $hub->exceptions);
+		Assert::count(1, $hub->exceptions);
 	}
 
 	public function testErrorIsolation(): void
@@ -333,10 +338,10 @@ class SentryLoggerTest extends Tester\TestCase
 
 		// SentryLogger must never propagate hub exceptions - it must swallow them
 		$result = $logger->log(new \RuntimeException('err'), ILogger::EXCEPTION);
-		Tester\Assert::null($result);
+		Assert::null($result);
 
 		$result2 = $logger->log('message', ILogger::WARNING);
-		Tester\Assert::null($result2);
+		Assert::null($result2);
 	}
 
 }

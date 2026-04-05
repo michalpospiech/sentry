@@ -1,11 +1,15 @@
 <?php
 declare(strict_types=1);
 
+namespace eSportsCZ\Sentry\Tests;
+
 use eSportsCZ\Sentry\Bootstrap;
+use Tester\Assert;
+use Tester\TestCase;
 
 require __DIR__ . '/bootstrap.php';
 
-class BootstrapTest extends Tester\TestCase
+class BootstrapTest extends TestCase
 {
 	public function testInitWithoutDsn(): void
 	{
@@ -16,7 +20,7 @@ class BootstrapTest extends Tester\TestCase
 			'service' => 'test-service',
 		]);
 
-		Tester\Assert::null($hub);
+		Assert::null($hub);
 	}
 
 	public function testInitWithDsnAndHubAndTags(): void
@@ -33,22 +37,22 @@ class BootstrapTest extends Tester\TestCase
 			'stack' => 'php',
 		]);
 
-		Tester\Assert::notNull($hub);
+		Assert::notNull($hub);
 
 		Bootstrap::tag('request_id', 'rid-1');
 
-		$scope = Tester\Assert::with($hub, function () {
+		$scope = Assert::with($hub, function () {
 			$scope = $this->getScope();
-			Tester\Assert::notNull($scope);
+			Assert::notNull($scope);
 
 			return $scope;
 		});
 
-		Tester\Assert::with($scope, function () {
-			Tester\Assert::same('svc', $this->tags['service'] ?? null);
-			Tester\Assert::same('proj', $this->tags['project'] ?? null);
-			Tester\Assert::same('php', $this->tags['stack'] ?? null);
-			Tester\Assert::same('rid-1', $this->tags['request_id'] ?? null);
+		Assert::with($scope, function () {
+			Assert::same('svc', $this->tags['service'] ?? null);
+			Assert::same('proj', $this->tags['project'] ?? null);
+			Assert::same('php', $this->tags['stack'] ?? null);
+			Assert::same('rid-1', $this->tags['request_id'] ?? null);
 		});
 	}
 

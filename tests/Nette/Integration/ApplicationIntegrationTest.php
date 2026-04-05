@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+namespace eSportsCZ\Sentry\Tests\Nette\Integration;
+
 use eSportsCZ\Sentry\Nette\Integration\ApplicationIntegration;
 use Nette\Application\Application;
 use Nette\Application\Request;
@@ -8,10 +10,12 @@ use Sentry\Breadcrumb;
 use Sentry\SentrySdk;
 use Sentry\State\Hub;
 use Sentry\State\Scope;
+use Tester\Assert;
+use Tester\TestCase;
 
 require __DIR__ . '/../../bootstrap.php';
 
-class ApplicationIntegrationTest extends Tester\TestCase
+class ApplicationIntegrationTest extends TestCase
 {
 
 	/** @var Hub */
@@ -55,13 +59,13 @@ class ApplicationIntegrationTest extends Tester\TestCase
 		$integration($app, $request);
 
 		$breadcrumbs = $this->getScopeBreadcrumbs();
-		Tester\Assert::count(1, $breadcrumbs);
+		Assert::count(1, $breadcrumbs);
 
 		$bc = $breadcrumbs[0];
-		Tester\Assert::same('Homepage:detail', $bc->getMessage());
-		Tester\Assert::same(Breadcrumb::LEVEL_INFO, $bc->getLevel());
-		Tester\Assert::same(Breadcrumb::TYPE_NAVIGATION, $bc->getType());
-		Tester\Assert::same('nette.presenter', $bc->getCategory());
+		Assert::same('Homepage:detail', $bc->getMessage());
+		Assert::same(Breadcrumb::LEVEL_INFO, $bc->getLevel());
+		Assert::same(Breadcrumb::TYPE_NAVIGATION, $bc->getType());
+		Assert::same('nette.presenter', $bc->getCategory());
 	}
 
 	public function testDefaultAction(): void
@@ -73,8 +77,8 @@ class ApplicationIntegrationTest extends Tester\TestCase
 		$integration($app, $request);
 
 		$breadcrumbs = $this->getScopeBreadcrumbs();
-		Tester\Assert::count(1, $breadcrumbs);
-		Tester\Assert::same('Presenter:default', $breadcrumbs[0]->getMessage());
+		Assert::count(1, $breadcrumbs);
+		Assert::same('Presenter:default', $breadcrumbs[0]->getMessage());
 	}
 
 	public function testBreadcrumbData(): void
@@ -86,14 +90,14 @@ class ApplicationIntegrationTest extends Tester\TestCase
 		$integration($app, $request);
 
 		$breadcrumbs = $this->getScopeBreadcrumbs();
-		Tester\Assert::count(1, $breadcrumbs);
+		Assert::count(1, $breadcrumbs);
 
 		$data = $breadcrumbs[0]->getMetadata();
-		Tester\Assert::true(array_key_exists('presenter', $data));
-		Tester\Assert::true(array_key_exists('action', $data));
-		Tester\Assert::true(array_key_exists('params', $data));
-		Tester\Assert::same('Admin:Dashboard', $data['presenter']);
-		Tester\Assert::same('list', $data['action']);
+		Assert::true(array_key_exists('presenter', $data));
+		Assert::true(array_key_exists('action', $data));
+		Assert::true(array_key_exists('params', $data));
+		Assert::same('Admin:Dashboard', $data['presenter']);
+		Assert::same('list', $data['action']);
 	}
 
 	public function testErrorIsolation(): void
@@ -120,13 +124,13 @@ class ApplicationIntegrationTest extends Tester\TestCase
 
 		// Must not throw
 		$integration($app, $request);
-		Tester\Assert::true(true);
+		Assert::true(true);
 	}
 
 	/** @return Breadcrumb[] */
 	private function getScopeBreadcrumbs(): array
 	{
-		return Tester\Assert::with($this->scope, function (): array {
+		return Assert::with($this->scope, function (): array {
 			return $this->breadcrumbs;
 		});
 	}

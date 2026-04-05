@@ -1,6 +1,10 @@
 <?php declare(strict_types=1);
 
+namespace eSportsCZ\Sentry\Tests\Nette\Tracy;
+
 use eSportsCZ\Sentry\Nette\Tracy\MultiLogger;
+use Tester\Assert;
+use Tester\TestCase;
 use Tracy\ILogger;
 
 require __DIR__ . '/../../bootstrap.php';
@@ -43,7 +47,7 @@ function makeThrowingLogger(): ILogger
 	};
 }
 
-class MultiLoggerTest extends Tester\TestCase
+class MultiLoggerTest extends TestCase
 {
 
 	public function testDispatchesToAllLoggers(): void
@@ -54,10 +58,10 @@ class MultiLoggerTest extends Tester\TestCase
 		$multi = new MultiLogger($logger1, $logger2);
 		$multi->log('message', ILogger::INFO);
 
-		Tester\Assert::count(1, $logger1->logged);
-		Tester\Assert::count(1, $logger2->logged);
-		Tester\Assert::same('message', $logger1->logged[0][0]);
-		Tester\Assert::same('message', $logger2->logged[0][0]);
+		Assert::count(1, $logger1->logged);
+		Assert::count(1, $logger2->logged);
+		Assert::same('message', $logger1->logged[0][0]);
+		Assert::same('message', $logger2->logged[0][0]);
 	}
 
 	public function testReturnsFirstNonNullResult(): void
@@ -68,7 +72,7 @@ class MultiLoggerTest extends Tester\TestCase
 		$multi = new MultiLogger($logger1, $logger2);
 		$result = $multi->log('event', ILogger::ERROR);
 
-		Tester\Assert::same('/path/to/log', $result);
+		Assert::same('/path/to/log', $result);
 	}
 
 	public function testReturnsFirstLoggerResult(): void
@@ -80,7 +84,7 @@ class MultiLoggerTest extends Tester\TestCase
 		$result = $multi->log('event', ILogger::WARNING);
 
 		// First non-null wins - logger1 returns '/path1' which must be kept
-		Tester\Assert::same('/path1', $result);
+		Assert::same('/path1', $result);
 	}
 
 	public function testContinuesOnLoggerException(): void
@@ -92,13 +96,13 @@ class MultiLoggerTest extends Tester\TestCase
 		$result = $multi->log('test', ILogger::ERROR);
 
 		// Throwing logger was called before it threw
-		Tester\Assert::count(1, $throwingLogger->logged);
+		Assert::count(1, $throwingLogger->logged);
 
 		// Normal logger is still called after the throwing logger fails
-		Tester\Assert::count(1, $normalLogger->logged);
+		Assert::count(1, $normalLogger->logged);
 
 		// Result comes from the second (non-throwing) logger
-		Tester\Assert::same('/normal/path', $result);
+		Assert::same('/normal/path', $result);
 	}
 
 	public function testEmptyLoggersReturnsNull(): void
@@ -106,7 +110,7 @@ class MultiLoggerTest extends Tester\TestCase
 		$multi = new MultiLogger();
 		$result = $multi->log('anything', ILogger::DEBUG);
 
-		Tester\Assert::null($result);
+		Assert::null($result);
 	}
 
 }

@@ -1,16 +1,21 @@
 <?php
 declare(strict_types=1);
 
+namespace eSportsCZ\Sentry\Tests\Nette\Integration;
+
 use eSportsCZ\Sentry\Bootstrap;
 use eSportsCZ\Sentry\Nette\Integration\SessionIntegration;
 use Nette\Http\Session;
+use ReflectionProperty;
 use Sentry\SentrySdk;
 use Sentry\State\Hub;
 use Sentry\State\Scope;
+use Tester\Assert;
+use Tester\TestCase;
 
 require __DIR__ . '/../../bootstrap.php';
 
-class SessionIntegrationTest extends Tester\TestCase
+class SessionIntegrationTest extends TestCase
 {
 
 	/** @var Scope */
@@ -48,8 +53,8 @@ class SessionIntegrationTest extends Tester\TestCase
 		$integration->enrich();
 
 		$tags = $this->getScopeTags();
-		Tester\Assert::true(array_key_exists('session_id', $tags));
-		Tester\Assert::same('sess-abc-123', $tags['session_id']);
+		Assert::true(array_key_exists('session_id', $tags));
+		Assert::same('sess-abc-123', $tags['session_id']);
 	}
 
 	public function testNotStartedSessionSkipped(): void
@@ -60,7 +65,7 @@ class SessionIntegrationTest extends Tester\TestCase
 		$integration->enrich();
 
 		$tags = $this->getScopeTags();
-		Tester\Assert::false(array_key_exists('session_id', $tags));
+		Assert::false(array_key_exists('session_id', $tags));
 	}
 
 	public function testErrorIsolation(): void
@@ -85,13 +90,13 @@ class SessionIntegrationTest extends Tester\TestCase
 
 		// Must not throw
 		$integration->enrich();
-		Tester\Assert::true(true);
+		Assert::true(true);
 	}
 
 	/** @return array<string, string> */
 	private function getScopeTags(): array
 	{
-		return Tester\Assert::with($this->scope, function (): array {
+		return Assert::with($this->scope, function (): array {
 			return $this->tags;
 		});
 	}

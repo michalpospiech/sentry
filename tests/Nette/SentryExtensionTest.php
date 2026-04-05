@@ -1,12 +1,16 @@
 <?php declare(strict_types=1);
 
+namespace eSportsCZ\Sentry\Tests\Nette;
+
 use eSportsCZ\Sentry\Nette\SentryExtension;
 use Nette\Schema\Processor;
 use Nette\Schema\ValidationException;
+use Tester\Assert;
+use Tester\TestCase;
 
 require __DIR__ . '/../bootstrap.php';
 
-class SentryExtensionTest extends Tester\TestCase
+class SentryExtensionTest extends TestCase
 {
 
 	private SentryExtension $extension;
@@ -24,15 +28,15 @@ class SentryExtensionTest extends Tester\TestCase
 		$schema = $this->extension->getConfigSchema();
 		$config = $this->processor->process($schema, []);
 
-		Tester\Assert::null($config['dsn']);
-		Tester\Assert::null($config['environment']);
-		Tester\Assert::null($config['sample_rate']);
-		Tester\Assert::same([], $config['redact_keys']);
-		Tester\Assert::same([], $config['drop_environments']);
-		Tester\Assert::true($config['captureMessages']);
-		Tester\Assert::same(['warning', 'error', 'exception', 'critical'], $config['captureLevels']);
-		Tester\Assert::true($config['applicationIntegration']);
-		Tester\Assert::false($config['performanceMonitoring']);
+		Assert::null($config['dsn']);
+		Assert::null($config['environment']);
+		Assert::null($config['sample_rate']);
+		Assert::same([], $config['redact_keys']);
+		Assert::same([], $config['drop_environments']);
+		Assert::true($config['captureMessages']);
+		Assert::same(['warning', 'error', 'exception', 'critical'], $config['captureLevels']);
+		Assert::true($config['applicationIntegration']);
+		Assert::false($config['performanceMonitoring']);
 	}
 
 	public function testSchemaReturnsArray(): void
@@ -40,7 +44,7 @@ class SentryExtensionTest extends Tester\TestCase
 		$schema = $this->extension->getConfigSchema();
 		$config = $this->processor->process($schema, []);
 
-		Tester\Assert::true(is_array($config));
+		Assert::true(is_array($config));
 	}
 
 	public function testSchemaDsnPassthrough(): void
@@ -48,7 +52,7 @@ class SentryExtensionTest extends Tester\TestCase
 		$schema = $this->extension->getConfigSchema();
 		$config = $this->processor->process($schema, ['dsn' => 'https://x@sentry.io/1']);
 
-		Tester\Assert::same('https://x@sentry.io/1', $config['dsn']);
+		Assert::same('https://x@sentry.io/1', $config['dsn']);
 	}
 
 	public function testSchemaOptionsPassthrough(): void
@@ -56,14 +60,14 @@ class SentryExtensionTest extends Tester\TestCase
 		$schema = $this->extension->getConfigSchema();
 		$config = $this->processor->process($schema, ['options' => ['max_breadcrumbs' => 50]]);
 
-		Tester\Assert::same(50, $config['options']['max_breadcrumbs']);
+		Assert::same(50, $config['options']['max_breadcrumbs']);
 	}
 
 	public function testSchemaRejectsUnknownKey(): void
 	{
 		$schema = $this->extension->getConfigSchema();
 
-		Tester\Assert::exception(function () use ($schema): void {
+		Assert::exception(function () use ($schema): void {
 			$this->processor->process($schema, ['unknown_key' => 'value']);
 		}, ValidationException::class);
 	}
@@ -77,9 +81,9 @@ class SentryExtensionTest extends Tester\TestCase
 		$stripped = array_filter($config, static fn ($v): bool => $v !== null);
 
 		// Nullable keys (dsn, environment, etc.) are absent after stripping - env var fallbacks remain active
-		Tester\Assert::false(array_key_exists('dsn', $stripped));
-		Tester\Assert::false(array_key_exists('environment', $stripped));
-		Tester\Assert::false(array_key_exists('sample_rate', $stripped));
+		Assert::false(array_key_exists('dsn', $stripped));
+		Assert::false(array_key_exists('environment', $stripped));
+		Assert::false(array_key_exists('sample_rate', $stripped));
 	}
 
 	public function testNullStrippingKeepsEmptyArrays(): void
@@ -91,8 +95,8 @@ class SentryExtensionTest extends Tester\TestCase
 		$stripped = array_filter($config, static fn ($v): bool => $v !== null);
 
 		// Empty arrays survive null-stripping - they are not null
-		Tester\Assert::true(array_key_exists('redact_keys', $stripped));
-		Tester\Assert::same([], $stripped['redact_keys']);
+		Assert::true(array_key_exists('redact_keys', $stripped));
+		Assert::same([], $stripped['redact_keys']);
 	}
 
 	public function testNullStrippingKeepsFalseValues(): void
@@ -106,6 +110,8 @@ class SentryExtensionTest extends Tester\TestCase
 		// false survives null-stripping - it is an explicit user choice, not null
 		Tester\Assert::true(array_key_exists('async_flush', $stripped));
 		Tester\Assert::false($stripped['async_flush']);
+		Assert::true(array_key_exists('async_flush', $stripped));
+		Assert::false($stripped['async_flush']);
 	}
 
 	public function testAllSchemaKeys(): void
@@ -148,10 +154,10 @@ class SentryExtensionTest extends Tester\TestCase
 		// Should not throw - all documented keys are valid
 		$config = $this->processor->process($schema, $fullConfig);
 
-		Tester\Assert::true(is_array($config));
-		Tester\Assert::same('https://x@sentry.io/1', $config['dsn']);
-		Tester\Assert::same(['password', 'token'], $config['redact_keys']);
-		Tester\Assert::same(['error', 'critical'], $config['captureLevels']);
+		Assert::true(is_array($config));
+		Assert::same('https://x@sentry.io/1', $config['dsn']);
+		Assert::same(['password', 'token'], $config['redact_keys']);
+		Assert::same(['error', 'critical'], $config['captureLevels']);
 	}
 
 }

@@ -1,11 +1,16 @@
 <?php
 declare(strict_types=1);
 
+namespace eSportsCZ\Sentry\Tests;
+
 use eSportsCZ\Sentry\Bootstrap;
+use ReflectionProperty;
+use Tester\Assert;
+use Tester\TestCase;
 
 require __DIR__ . '/bootstrap.php';
 
-class RequestUrlTest extends Tester\TestCase
+class RequestUrlTest extends TestCase
 {
 
 	/** @var array<string, mixed> */
@@ -40,16 +45,16 @@ class RequestUrlTest extends Tester\TestCase
 	private function getUrlTag(array $config = []): ?string
 	{
 		$hub = Bootstrap::init(array_merge(['async_flush' => false], $config));
-		Tester\Assert::notNull($hub);
+		Assert::notNull($hub);
 
-		$scope = Tester\Assert::with($hub, function () {
+		$scope = Assert::with($hub, function () {
 			$scope = $this->getScope();
-			Tester\Assert::notNull($scope);
+			Assert::notNull($scope);
 
 			return $scope;
 		});
 
-		return Tester\Assert::with($scope, function () {
+		return Assert::with($scope, function () {
 			return $this->tags['url'] ?? null;
 		});
 	}
@@ -60,7 +65,7 @@ class RequestUrlTest extends Tester\TestCase
 	{
 		unset($_SERVER['REQUEST_URI'], $_SERVER['HTTP_HOST'], $_SERVER['SERVER_NAME'], $_SERVER['HTTPS']);
 
-		Tester\Assert::null($this->getUrlTag());
+		Assert::null($this->getUrlTag());
 	}
 
 	public function testUrlTagAbsentWhenHostMissing(): void
@@ -68,7 +73,7 @@ class RequestUrlTest extends Tester\TestCase
 		$_SERVER['REQUEST_URI'] = '/page';
 		unset($_SERVER['HTTP_HOST'], $_SERVER['SERVER_NAME'], $_SERVER['HTTPS']);
 
-		Tester\Assert::null($this->getUrlTag());
+		Assert::null($this->getUrlTag());
 	}
 
 	// ----- HTTP / HTTPS scheme detection (no proxy) -----
@@ -79,7 +84,7 @@ class RequestUrlTest extends Tester\TestCase
 		$_SERVER['HTTP_HOST'] = 'example.com';
 		unset($_SERVER['HTTPS']);
 
-		Tester\Assert::same('http://example.com/some/path', $this->getUrlTag());
+		Assert::same('http://example.com/some/path', $this->getUrlTag());
 	}
 
 	public function testHttpsViaHttpsOn(): void
@@ -88,7 +93,7 @@ class RequestUrlTest extends Tester\TestCase
 		$_SERVER['HTTP_HOST'] = 'secure.example.com';
 		$_SERVER['HTTPS'] = 'on';
 
-		Tester\Assert::same('https://secure.example.com/page', $this->getUrlTag());
+		Assert::same('https://secure.example.com/page', $this->getUrlTag());
 	}
 
 	public function testHttpsViaHttps1(): void
@@ -97,7 +102,7 @@ class RequestUrlTest extends Tester\TestCase
 		$_SERVER['HTTP_HOST'] = 'secure.example.com';
 		$_SERVER['HTTPS'] = '1';
 
-		Tester\Assert::same('https://secure.example.com/page', $this->getUrlTag());
+		Assert::same('https://secure.example.com/page', $this->getUrlTag());
 	}
 
 	public function testHttpsOffIsHttp(): void
@@ -106,7 +111,7 @@ class RequestUrlTest extends Tester\TestCase
 		$_SERVER['HTTP_HOST'] = 'example.com';
 		$_SERVER['HTTPS'] = 'off';
 
-		Tester\Assert::same('http://example.com/page', $this->getUrlTag());
+		Assert::same('http://example.com/page', $this->getUrlTag());
 	}
 
 	// ----- Query string -----
@@ -117,7 +122,7 @@ class RequestUrlTest extends Tester\TestCase
 		$_SERVER['HTTP_HOST'] = 'example.com';
 		unset($_SERVER['HTTPS']);
 
-		Tester\Assert::same('http://example.com/search?q=foo&page=2', $this->getUrlTag());
+		Assert::same('http://example.com/search?q=foo&page=2', $this->getUrlTag());
 	}
 
 	// ----- Host fallback -----
@@ -128,7 +133,7 @@ class RequestUrlTest extends Tester\TestCase
 		$_SERVER['SERVER_NAME'] = 'fallback.example.com';
 		unset($_SERVER['HTTP_HOST'], $_SERVER['HTTPS']);
 
-		Tester\Assert::same('http://fallback.example.com/page', $this->getUrlTag());
+		Assert::same('http://fallback.example.com/page', $this->getUrlTag());
 	}
 
 	// ----- trust_proxy_headers -----
@@ -141,7 +146,7 @@ class RequestUrlTest extends Tester\TestCase
 		$_SERVER['HTTP_X_FORWARDED_HOST'] = 'spoofed.host.com';
 		unset($_SERVER['HTTPS']);
 
-		Tester\Assert::same('http://internal.host/page', $this->getUrlTag());
+		Assert::same('http://internal.host/page', $this->getUrlTag());
 	}
 
 	public function testTrustProxyUsesForwardedProtoAndHost(): void
@@ -152,7 +157,7 @@ class RequestUrlTest extends Tester\TestCase
 		$_SERVER['HTTP_X_FORWARDED_HOST'] = 'public.example.com';
 		unset($_SERVER['HTTPS']);
 
-		Tester\Assert::same('https://public.example.com/page', $this->getUrlTag(['trust_proxy_headers' => true]));
+		Assert::same('https://public.example.com/page', $this->getUrlTag(['trust_proxy_headers' => true]));
 	}
 
 	public function testTrustProxyHttpScheme(): void
@@ -163,7 +168,7 @@ class RequestUrlTest extends Tester\TestCase
 		$_SERVER['HTTP_X_FORWARDED_HOST'] = 'public.example.com';
 		unset($_SERVER['HTTPS']);
 
-		Tester\Assert::same('http://public.example.com/page', $this->getUrlTag(['trust_proxy_headers' => true]));
+		Assert::same('http://public.example.com/page', $this->getUrlTag(['trust_proxy_headers' => true]));
 	}
 
 	public function testTrustProxyMultipleForwardedHostsTakesFirst(): void
@@ -174,7 +179,7 @@ class RequestUrlTest extends Tester\TestCase
 		$_SERVER['HTTP_X_FORWARDED_HOST'] = 'public.example.com, second.proxy.com';
 		unset($_SERVER['HTTPS']);
 
-		Tester\Assert::same('https://public.example.com/page', $this->getUrlTag(['trust_proxy_headers' => true]));
+		Assert::same('https://public.example.com/page', $this->getUrlTag(['trust_proxy_headers' => true]));
 	}
 
 	public function testTrustProxyFallsBackToHttpHostWhenNoForwardedHost(): void
@@ -184,7 +189,7 @@ class RequestUrlTest extends Tester\TestCase
 		$_SERVER['HTTP_X_FORWARDED_PROTO'] = 'https';
 		unset($_SERVER['HTTPS'], $_SERVER['HTTP_X_FORWARDED_HOST']);
 
-		Tester\Assert::same('https://real.example.com/page', $this->getUrlTag(['trust_proxy_headers' => true]));
+		Assert::same('https://real.example.com/page', $this->getUrlTag(['trust_proxy_headers' => true]));
 	}
 
 	// ----- log_url -----
@@ -195,7 +200,7 @@ class RequestUrlTest extends Tester\TestCase
 		$_SERVER['HTTP_HOST'] = 'example.com';
 		unset($_SERVER['HTTPS']);
 
-		Tester\Assert::notNull($this->getUrlTag());
+		Assert::notNull($this->getUrlTag());
 	}
 
 	public function testUrlTagDisabledViaLogUrl(): void
@@ -204,7 +209,7 @@ class RequestUrlTest extends Tester\TestCase
 		$_SERVER['HTTP_HOST'] = 'example.com';
 		unset($_SERVER['HTTPS']);
 
-		Tester\Assert::null($this->getUrlTag(['log_url' => false]));
+		Assert::null($this->getUrlTag(['log_url' => false]));
 	}
 
 }

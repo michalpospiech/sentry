@@ -1,10 +1,14 @@
 <?php
 declare(strict_types=1);
 
+namespace eSportsCZ\Sentry\Tests;
+
 use eSportsCZ\Sentry\Config;
+use Tester\Assert;
+use Tester\TestCase;
 
 require __DIR__ . '/bootstrap.php';
-class ConfigTest extends Tester\TestCase
+class ConfigTest extends TestCase
 {
 
 	public function testDisabledSentry(): void
@@ -14,7 +18,7 @@ class ConfigTest extends Tester\TestCase
 		putenv('SENTRY_DSN=https://examplePublicKey@o0.ingest.sentry.io/0');
 
 		$options = Config::buildOptions();
-		Tester\Assert::same([], $options);
+		Assert::same([], $options);
 	}
 
 	public function testMissingDsn(): void
@@ -23,7 +27,7 @@ class ConfigTest extends Tester\TestCase
 		putenv('SENTRY_ENABLED=1');
 
 		$options = Config::buildOptions();
-		Tester\Assert::same([], $options);
+		Assert::same([], $options);
 	}
 
 	public function testBasicOptions(): void
@@ -40,24 +44,24 @@ class ConfigTest extends Tester\TestCase
 
 		$options = Config::buildOptions([]);
 
-		Tester\Assert::same('https://examplePublicKey@o0.ingest.sentry.io/0', $options['dsn']);
-		Tester\Assert::same('staging', $options['environment']);
-		Tester\Assert::same('abc123', $options['release']);
-		Tester\Assert::same('my-host', $options['server_name']);
+		Assert::same('https://examplePublicKey@o0.ingest.sentry.io/0', $options['dsn']);
+		Assert::same('staging', $options['environment']);
+		Assert::same('abc123', $options['release']);
+		Assert::same('my-host', $options['server_name']);
 
-		Tester\Assert::type('float', $options['sample_rate']);
-		Tester\Assert::same(0.25, $options['sample_rate']);
+		Assert::type('float', $options['sample_rate']);
+		Assert::same(0.25, $options['sample_rate']);
 
-		Tester\Assert::type('float', $options['traces_sample_rate']);
-		Tester\Assert::same(0.0, $options['traces_sample_rate']);
+		Assert::type('float', $options['traces_sample_rate']);
+		Assert::same(0.0, $options['traces_sample_rate']);
 
-		Tester\Assert::true($options['send_default_pii']);
+		Assert::true($options['send_default_pii']);
 
-		Tester\Assert::true($options['attach_stacktrace']);
-		Tester\Assert::same(E_ALL, $options['error_types']);
+		Assert::true($options['attach_stacktrace']);
+		Assert::same(E_ALL, $options['error_types']);
 
-		Tester\Assert::true(isset($options['before_send']));
-		Tester\Assert::true(is_callable($options['before_send']));
+		Assert::true(isset($options['before_send']));
+		Assert::true(is_callable($options['before_send']));
 	}
 
 	public function testInAppIncludeAndRawOptionsMerge(): void
@@ -73,8 +77,8 @@ class ConfigTest extends Tester\TestCase
 			],
 		]);
 
-		Tester\Assert::same(['App\\', 'eSportsCZ\\'], $options['in_app_include']);
-		Tester\Assert::same(50, $options['max_breadcrumbs']);
+		Assert::same(['App\\', 'eSportsCZ\\'], $options['in_app_include']);
+		Assert::same(50, $options['max_breadcrumbs']);
 	}
 
 	private static function clearEnv(): void
