@@ -258,7 +258,13 @@ final class SentryPanel implements IBarPanel
 		}
 
 		$name = $data['name'] ?? 'esportscz/sentry';
-		$footer->addText($name);
+		$footer->addHtml(
+			Html::el('a')
+				->href('https://packagist.org/packages/' . $name)
+				->setAttribute('target', '_blank')
+				->style('color:#999')
+				->setText($name)
+		);
 
 		$authors = $data['authors'] ?? [];
 		if (is_array($authors) && count($authors) > 0) {
