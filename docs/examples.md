@@ -101,11 +101,16 @@ sentry:
     stack: php
 
     # Drop dev events without removing the DSN
-    drop_environments: [dev]
+    drop_environments:
+    	- dev
 
     # Tracy bridge - capture warnings and above
     captureMessages: true
-    captureLevels: [warning, error, exception, critical]
+    captureLevels:
+    	- warning
+    	- error
+    	- exception
+    	- critical
 
     # Integrations (all enabled by default when packages are installed)
     applicationIntegration: true   # breadcrumbs per request

@@ -75,26 +75,45 @@ sentry:
     flush_timeout: 2
 
     # Filtering
-    ignore_exceptions: []
-    redact_keys: []
-    drop_environments: [dev]
+    ignore_exceptions:
+    redact_keys:
+    drop_environments:
+    	- dev
 
     # Payload
     max_value_length: 1024
-    in_app_include: []
+    in_app_include:
 
     # Raw SDK options escape hatch
-    options: {}
+    options:
+    	server_name: my-server
 
     # Tracy bridge
     captureMessages: true
-    captureLevels: [warning, error, exception, critical]
+    captureLevels:
+    	- warning
+    	- error
+    	- exception
+    	- critical
 
     # Integrations
     applicationIntegration: true
     securityIntegration: true
     sessionIntegration: true
     performanceMonitoring: false
+
+    # Tracy Bar Panel
+    tracyPanel: true
+    tracyCapturedEvents: true
+    tracyPanelFields:
+    	- dsn
+    	- environment
+    	- release
+    	- server_name
+    	- project
+    	- service
+    	- sample_rate
+    	- traces_sample_rate
 ```
 
 ---
@@ -127,7 +146,10 @@ Capture only errors and exceptions (skip warnings and informational messages):
 sentry:
     dsn: %env.SENTRY_DSN%
     captureMessages: false
-    captureLevels: [error, exception, critical]
+    captureLevels:
+    	- error
+    	- exception
+    	- critical
 ```
 
 Disable message capture entirely (only exceptions forwarded):
@@ -136,6 +158,68 @@ Disable message capture entirely (only exceptions forwarded):
 sentry:
     dsn: %env.SENTRY_DSN%
     captureMessages: false
+```
+
+---
+
+## Tracy Bar Panel
+
+The extension registers a Tracy Bar panel that shows Sentry status, configuration, and captured events at a glance. The panel is enabled by default.
+
+### What it shows
+
+- **Status** (always visible) - whether Sentry SDK is initialized
+- **Configurable fields** - DSN (masked), environment, release, server name, project, service, sample rates, and more
+- **Integrations** - which integrations are enabled/disabled
+- **Captured events** - exceptions and messages sent to Sentry during the current request
+- **Footer** - package name and author from `composer.json`
+
+When Sentry is not initialized, a red dot indicator appears on the tab.
+
+### Configuration
+
+```neon
+sentry:
+    # Enable/disable the entire panel (default: true)
+    tracyPanel: true
+
+    # Enable/disable captured events section (default: true)
+    tracyCapturedEvents: true
+
+    # Choose which fields to display (default: all listed below)
+    tracyPanelFields:
+        - dsn
+        - environment
+        - release
+        - server_name
+        - project
+        - service
+        - sample_rate
+        - traces_sample_rate
+```
+
+Any configuration key can be added to `tracyPanelFields`. Values are resolved in order: neon config, Sentry SDK Options (runtime), Bootstrap tags (set via `setService()`, `tag()`, etc.).
+
+### Disabling
+
+```neon
+sentry:
+    tracyPanel: false
+```
+
+### Show only configuration (no captured events)
+
+```neon
+sentry:
+    tracyCapturedEvents: false
+```
+
+### Minimal panel (only status and environment)
+
+```neon
+sentry:
+    tracyPanelFields:
+        - environment
 ```
 
 ---

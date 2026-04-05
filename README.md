@@ -13,6 +13,7 @@ If DSN is missing or Sentry is disabled, initialization becomes a safe no-op.
 - Safe `context_provider` hook - never blocks reporting if it throws.
 - `flush()` helper for short-lived processes (CLI jobs, cron, workers).
 - **Nette Framework integration** - DI extension, Tracy bridge, presenter/user/session enrichment, performance monitoring.
+- **Tracy Bar panel** - real-time Sentry status, configuration overview, and captured events in the Tracy debug bar. Fully configurable via neon.
 
 ## Installation
 
