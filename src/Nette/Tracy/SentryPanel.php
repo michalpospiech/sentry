@@ -41,9 +41,6 @@ final class SentryPanel implements IBarPanel
 		$tab->addHtml(
 			Html::el('svg')
 				->setAttribute('viewBox', '0 0 72 66')
-				->setAttribute('width', '16')
-				->setAttribute('height', '14')
-				->style('vertical-align:-2px')
 				->setHtml('<path fill="' . $color . '" d="M29 2.26a3.68 3.68 0 0 0-6.38 0L1.22 '
 					. '40.94a3.68 3.68 0 0 0 0 3.68 3.68 3.68 0 0 0 3.19 1.84h8.94a3.68 '
 					. '3.68 0 0 1-.01-2.48 42.06 42.06 0 0 1 22.87-22.87 3.68 3.68 0 0 1 '
