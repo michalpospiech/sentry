@@ -20,12 +20,6 @@ If DSN is missing or Sentry is disabled, initialization becomes a safe no-op.
 composer require esportscz/sentry
 ```
 
-
-strávený čas: 3:54
-
-
-
-
 ## Quick Start
 
 ### Plain PHP
