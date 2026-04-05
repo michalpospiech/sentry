@@ -7,49 +7,49 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## Unreleased
 
 ### Added
-- **Nette DI Extension** (`SentryExtension`) — configure the entire Sentry package via neon config; all `Bootstrap::init()` keys are available as neon parameters with env var fallbacks preserved.
-- **Tracy Bridge** — `SentryLogger` implements `Tracy\ILogger` and forwards exceptions/messages to Sentry; `MultiLogger` chains SentryLogger with the original Tracy logger so both work side by side.
-- **Tracy Bridge configuration** — `captureMessages` (bool, default true) and `captureLevels` (list of Tracy levels) neon keys control which Tracy events are forwarded to Sentry.
-- **Application Integration** — automatically adds presenter name, action, and signal as Sentry breadcrumbs on each Nette request; enabled by default when `nette/application` is available.
-- **Security Integration** — sets authenticated user's id, email, and roles as Sentry user context on each request; respects `send_default_pii` setting.
-- **Session Integration** — adds `session_id` tag to Sentry events from the current PHP session; requires `nette/http`.
-- **Performance Monitoring** — opt-in via `performanceMonitoring: true`; creates a Sentry transaction per HTTP request named after presenter:action, reads `sentry-trace` header for distributed tracing.
-- **Documentation restructured** — README is now a concise hub; detailed docs moved to `docs/` directory (configuration, nette, helpers, troubleshooting, examples).
+- **Nette DI Extension** (`SentryExtension`) - configure the entire Sentry package via neon config; all `Bootstrap::init()` keys are available as neon parameters with env var fallbacks preserved.
+- **Tracy Bridge** - `SentryLogger` implements `Tracy\ILogger` and forwards exceptions/messages to Sentry; `MultiLogger` chains SentryLogger with the original Tracy logger so both work side by side.
+- **Tracy Bridge configuration** - `captureMessages` (bool, default true) and `captureLevels` (list of Tracy levels) neon keys control which Tracy events are forwarded to Sentry.
+- **Application Integration** - automatically adds presenter name, action, and signal as Sentry breadcrumbs on each Nette request; enabled by default when `nette/application` is available.
+- **Security Integration** - sets authenticated user's id, email, and roles as Sentry user context on each request; respects `send_default_pii` setting.
+- **Session Integration** - adds `session_id` tag to Sentry events from the current PHP session; requires `nette/http`.
+- **Performance Monitoring** - opt-in via `performanceMonitoring: true`; creates a Sentry transaction per HTTP request named after presenter:action, reads `sentry-trace` header for distributed tracing.
+- **Documentation restructured** - README is now a concise hub; detailed docs moved to `docs/` directory (configuration, nette, helpers, troubleshooting, examples).
 
 ### Changed
-- Nette packages (`nette/di`, `tracy/tracy`, `nette/application`, `nette/security`, `nette/http`) declared as `suggest` in composer.json — not hard requirements; core package stays on PHP `^7.2 || ^8.0`.
+- Nette packages (`nette/di`, `tracy/tracy`, `nette/application`, `nette/security`, `nette/http`) declared as `suggest` in composer.json - not hard requirements; core package stays on PHP `^7.2 || ^8.0`.
 - Version bumped to 2.0.0 (new public API surface: Nette DI extension, Tracy bridge, integration classes).
 
 ## [1.3.2] - 2026-04-04
 
 ### Fixed
-- Removed `composer.lock` from version control — lock files should not be committed in library packages.
+- Removed `composer.lock` from version control - lock files should not be committed in library packages.
 
 ## [1.3.1] - 2026-03-27
 
 ### Changed
-- README rewritten for public release — removed internal onboarding steps, Bitbucket credentials setup, Discord contact, and Nette package references.
+- README rewritten for public release - removed internal onboarding steps, Bitbucket credentials setup, Discord contact, and Nette package references.
 - Added package description and keywords to `composer.json` for Packagist discoverability.
 
 ## [1.3.0] - 2026-02-27
 
 ### Added
-- Automatic `url` tag on every web event — full request URL (scheme + host + path + query string); absent in CLI.
-- `log_url (bool)` config option (default `true`) — set to `false` to disable the `url` tag entirely.
-- `trust_proxy_headers (bool)` config option (default `false`) — when enabled, reads scheme from `X-Forwarded-Proto` and host from `X-Forwarded-Host`; use only when the app runs behind a trusted reverse proxy.
+- Automatic `url` tag on every web event - full request URL (scheme + host + path + query string); absent in CLI.
+- `log_url (bool)` config option (default `true`) - set to `false` to disable the `url` tag entirely.
+- `trust_proxy_headers (bool)` config option (default `false`) - when enabled, reads scheme from `X-Forwarded-Proto` and host from `X-Forwarded-Host`; use only when the app runs behind a trusted reverse proxy.
 - `RequestUrlTest` covering URL tag resolution, HTTPS detection, proxy header handling, multi-host `X-Forwarded-Host` parsing, and `log_url` opt-out.
 
 ## [1.2.0] - 2026-02-19
 
 ### Added
-- `http_connect_timeout (int)` — TCP connection timeout in seconds (env `SENTRY_HTTP_CONNECT_TIMEOUT`, default `2`).
-- `http_timeout (int)` — total HTTP request timeout in seconds (env `SENTRY_HTTP_TIMEOUT`, default `5`).
-- `flush_timeout (int)` — how long the shutdown handler waits for Sentry to deliver queued events (default `2`).
+- `http_connect_timeout (int)` - TCP connection timeout in seconds (env `SENTRY_HTTP_CONNECT_TIMEOUT`, default `2`).
+- `http_timeout (int)` - total HTTP request timeout in seconds (env `SENTRY_HTTP_TIMEOUT`, default `5`).
+- `flush_timeout (int)` - how long the shutdown handler waits for Sentry to deliver queued events (default `2`).
 
 ## [1.1.0] - 2026-02-19
 
 ### Added
-- Non-blocking async flush by default (`async_flush: true`) — on PHP-FPM, `fastcgi_finish_request()` is called before flushing so errors never add latency to the user-facing request.
+- Non-blocking async flush by default (`async_flush: true`) - on PHP-FPM, `fastcgi_finish_request()` is called before flushing so errors never add latency to the user-facing request.
 - Automatic `git.commit` tag sourced from `BITBUCKET_COMMIT` → `GIT_COMMIT` → `CI_COMMIT_SHA`.
 - Automatic `php.memory_limit` tag from `php.ini`.
 - `AsyncFlushTest` and `AsyncFlushDisabledTest`.
@@ -63,8 +63,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [1.0.0] - 2026-01-23
 
 ### Added
-- `Bootstrap::init()` — single entry point for Sentry initialization for web and CLI (non-Nette) projects.
-- `Config::buildOptions()` — builds Sentry SDK options from config array and environment variables.
+- `Bootstrap::init()` - single entry point for Sentry initialization for web and CLI (non-Nette) projects.
+- `Config::buildOptions()` - builds Sentry SDK options from config array and environment variables.
 - Automatic tags: `php.version`, `sapi`, `environment`, `release`, `server_name`.
 - Identification tags: `service`, `project`, `stack`.
 - `send_default_pii`, `sample_rate`, `traces_sample_rate` options.
