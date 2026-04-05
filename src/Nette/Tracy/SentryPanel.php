@@ -9,7 +9,12 @@ use function array_key_exists;
 use function array_slice;
 use function count;
 use function date;
+use function dirname;
+use function file_get_contents;
+use function is_array;
+use function is_file;
 use function is_string;
+use function json_decode;
 use function mb_strlen;
 use function mb_substr;
 use function parse_url;
@@ -71,6 +76,7 @@ final class SentryPanel implements IBarPanel
 		$inner->addHtml($this->buildConfigTable());
 		$inner->addHtml($this->buildIntegrationsSection());
 		$inner->addHtml($this->buildEventsSection());
+		$inner->addHtml($this->buildFooter());
 
 		$panel->addHtml($inner);
 
@@ -235,6 +241,48 @@ final class SentryPanel implements IBarPanel
 		}
 
 		return mb_substr($value, 0, $maxLength) . '...';
+	}
+
+	private function buildFooter(): Html
+	{
+		$composerJson = dirname(__DIR__, 3) . '/composer.json';
+		$footer = Html::el('p')->style('color:#999;font-size:11px;margin-top:10px');
+
+		if (!is_file($composerJson)) {
+			return $footer;
+		}
+
+		$data = json_decode((string) file_get_contents($composerJson), true);
+		if (!is_array($data)) {
+			return $footer;
+		}
+
+		$name = $data['name'] ?? 'esportscz/sentry';
+		$footer->addText($name);
+
+		$authors = $data['authors'] ?? [];
+		if (is_array($authors) && count($authors) > 0) {
+			$author = $authors[0];
+			$authorName = $author['name'] ?? null;
+			$authorUrl = $author['homepage'] ?? null;
+
+			if (is_string($authorName)) {
+				$footer->addText(' by ');
+				if (is_string($authorUrl)) {
+					$footer->addHtml(
+						Html::el('a')
+							->href($authorUrl)
+							->setAttribute('target', '_blank')
+							->style('color:#999')
+							->setText($authorName)
+					);
+				} else {
+					$footer->addText($authorName);
+				}
+			}
+		}
+
+		return $footer;
 	}
 
 }
