@@ -201,7 +201,7 @@ final class Config
 							$first = $exceptions[0];
 							$type = is_object($first) && method_exists($first, 'getType') ? $first->getType() : '';
 							$val = is_object($first) && method_exists($first, 'getValue') ? $first->getValue() : '';
-							$message = ($type !== '' && $val !== '') ? $type . ': ' . $val : ($type . $val);
+							$message = ($type !== '' && $val !== '') ? $type . ': ' . $val : $type . $val;
 						}
 					}
 
@@ -214,7 +214,12 @@ final class Config
 					}
 
 					Bootstrap::recordEvent([
-						'type' => $message !== '' && is_object($event) && method_exists($event, 'getExceptions') && count($event->getExceptions()) > 0 ? 'exception' : 'message',
+						'type' => $message !== '' && is_object($event) && method_exists(
+							$event,
+							'getExceptions'
+						) && count(
+							$event->getExceptions()
+						) > 0 ? 'exception' : 'message',
 						'value' => $message !== '' ? $message : 'unknown event',
 						'level' => $level,
 						'time' => microtime(true),

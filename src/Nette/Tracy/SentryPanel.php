@@ -29,9 +29,7 @@ final class SentryPanel implements IBarPanel
 	/**
 	 * @param array<string, mixed> $config
 	 */
-	public function __construct(
-		private readonly array $config,
-	)
+	public function __construct(private readonly array $config,)
 	{
 	}
 
@@ -88,6 +86,7 @@ final class SentryPanel implements IBarPanel
 		if ($this->configBool('tracyCapturedEvents')) {
 			$inner->addHtml($this->buildEventsSection());
 		}
+
 		$inner->addHtml($this->buildFooter());
 
 		$panel->addHtml($inner);
