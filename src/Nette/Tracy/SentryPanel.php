@@ -248,7 +248,15 @@ final class SentryPanel implements IBarPanel
 			return $value;
 		}
 
-		return $this->resolveFromSdk($key);
+		$sdkValue = $this->resolveFromSdk($key);
+		if ($sdkValue !== null) {
+			return $sdkValue;
+		}
+
+		// Fallback to runtime tags (service, project, stack, etc.)
+		$tags = Bootstrap::getTags();
+
+		return $tags[$key] ?? null;
 	}
 
 	/**

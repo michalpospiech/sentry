@@ -30,6 +30,9 @@ final class Bootstrap
 	/** @var list<array{type: string, value: string, level: string, time: float}> */
 	private static array $capturedEvents = [];
 
+	/** @var array<string, string> */
+	private static array $tags = [];
+
 	public static function isInitialized(): bool
 	{
 		return self::$initialized;
@@ -49,6 +52,14 @@ final class Bootstrap
 	public static function recordEvent(array $event): void
 	{
 		self::$capturedEvents[] = $event;
+	}
+
+	/**
+	 * @return array<string, string>
+	 */
+	public static function getTags(): array
+	{
+		return self::$tags;
 	}
 
 	/**
@@ -77,18 +88,23 @@ final class Bootstrap
 
 		self::configureScope(static function (Sentry\State\Scope $scope) use ($config, $options): void {
 			if (self::validateTag($config, 'service')) {
+				self::$tags['service'] = $config['service'];
 				$scope->setTag('service', $config['service']);
 			}
 
 			if (self::validateTag($config, 'project')) {
+				self::$tags['project'] = $config['project'];
 				$scope->setTag('project', $config['project']);
 			}
 
 			if (self::validateTag($config, 'stack')) {
+				self::$tags['stack'] = $config['stack'];
 				$scope->setTag('stack', $config['stack']);
 			}
 
+			self::$tags['php.version'] = PHP_VERSION;
 			$scope->setTag('php.version', PHP_VERSION);
+			self::$tags['sapi'] = PHP_SAPI;
 			$scope->setTag('sapi', PHP_SAPI);
 
 			$logUrl = !array_key_exists('log_url', $config) || $config['log_url'] !== false;
@@ -99,29 +115,35 @@ final class Bootstrap
 				) && $config['trust_proxy_headers'] === true;
 				$requestUrl = self::resolveRequestUrl($trustProxy);
 				if ($requestUrl !== null) {
+					self::$tags['url'] = $requestUrl;
 					$scope->setTag('url', $requestUrl);
 				}
 			}
 
 			$gitCommit = self::resolveGitCommit();
 			if ($gitCommit !== null) {
+				self::$tags['git.commit'] = $gitCommit;
 				$scope->setTag('git.commit', $gitCommit);
 			}
 
 			$memoryLimit = ini_get('memory_limit');
 			if (is_string($memoryLimit) && strlen($memoryLimit) > 0) {
+				self::$tags['php.memory_limit'] = $memoryLimit;
 				$scope->setTag('php.memory_limit', $memoryLimit);
 			}
 
 			if (self::validateTag($config, 'environment')) {
+				self::$tags['environment'] = $options['environment'];
 				$scope->setTag('environment', $options['environment']);
 			}
 
 			if (self::validateTag($config, 'release')) {
+				self::$tags['release'] = $options['release'];
 				$scope->setTag('release', $options['release']);
 			}
 
 			if (self::validateTag($config, 'server_name')) {
+				self::$tags['server_name'] = $options['server_name'];
 				$scope->setTag('server_name', $options['server_name']);
 			}
 
@@ -177,6 +199,7 @@ final class Bootstrap
 
 	public static function tag(string $key, string $value): void
 	{
+		self::$tags[$key] = $value;
 		self::configureScope(static function (Sentry\State\Scope $scope) use ($key, $value): void {
 			$scope->setTag($key, $value);
 		});
