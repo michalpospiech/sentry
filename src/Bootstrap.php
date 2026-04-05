@@ -146,6 +146,11 @@ final class Bootstrap
 		});
 	}
 
+	public static function setService(string $service): void
+	{
+		self::tag('service', $service);
+	}
+
 	public static function tag(string $key, string $value): void
 	{
 		self::configureScope(static function (Sentry\State\Scope $scope) use ($key, $value): void {
