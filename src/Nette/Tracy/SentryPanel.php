@@ -31,14 +31,14 @@ final class SentryPanel implements IBarPanel
 	 */
 	public function __construct(
 		private readonly array $config,
-		private readonly SentryLogger $sentryLogger,
 	)
 	{
 	}
 
 	public function getTab(): ?string
 	{
-		$count = count($this->sentryLogger->getCapturedEvents());
+		$captureEnabled = $this->configBool('tracyCapturedEvents');
+		$count = $captureEnabled ? count(Bootstrap::getCapturedEvents()) : 0;
 		$color = $count > 0 ? '#e1567c' : '#362d59';
 
 		$tab = Html::el('span')->title('Sentry');
@@ -59,9 +59,18 @@ final class SentryPanel implements IBarPanel
 					. '6.3-3.7z"/>'),
 		);
 
+		$label = $captureEnabled ? ' Sentry (' . $count . ')' : ' Sentry';
 		$tab->addHtml(
-			Html::el('span')->class('tracy-label')->setText(' Sentry (' . $count . ')'),
+			Html::el('span')->class('tracy-label')->setText($label),
 		);
+
+		if (!Bootstrap::isInitialized()) {
+			$tab->addHtml(
+				Html::el('span')
+					->style('color:#f44336;margin-left:2px;font-size:10px;vertical-align:super')
+					->setHtml('&#x25CF;'),
+			);
+		}
 
 		return (string) $tab;
 	}
@@ -75,7 +84,10 @@ final class SentryPanel implements IBarPanel
 
 		$inner->addHtml($this->buildConfigTable());
 		$inner->addHtml($this->buildIntegrationsSection());
-		$inner->addHtml($this->buildEventsSection());
+
+		if ($this->configBool('tracyCapturedEvents')) {
+			$inner->addHtml($this->buildEventsSection());
+		}
 		$inner->addHtml($this->buildFooter());
 
 		$panel->addHtml($inner);
@@ -122,7 +134,7 @@ final class SentryPanel implements IBarPanel
 
 	private function buildEventsSection(): Html
 	{
-		$events = $this->sentryLogger->getCapturedEvents();
+		$events = Bootstrap::getCapturedEvents();
 		$totalCount = count($events);
 
 		$section = Html::el();

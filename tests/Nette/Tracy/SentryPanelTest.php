@@ -2,30 +2,22 @@
 
 namespace eSportsCZ\Sentry\Tests\Nette\Tracy;
 
-use eSportsCZ\Sentry\Nette\Tracy\SentryLogger;
+use eSportsCZ\Sentry\Bootstrap;
 use eSportsCZ\Sentry\Nette\Tracy\SentryPanel;
-use eSportsCZ\Sentry\Tests\Stub\RecordingHub;
-use Sentry\SentrySdk;
-use Sentry\State\HubInterface;
+use ReflectionProperty;
 use Tester\Assert;
 use Tester\TestCase;
-use Tracy\ILogger;
 
 require __DIR__ . '/../../bootstrap.php';
 
 class SentryPanelTest extends TestCase
 {
 
-	private HubInterface $originalHub;
-
 	protected function setUp(): void
 	{
-		$this->originalHub = SentrySdk::getCurrentHub();
-	}
-
-	protected function tearDown(): void
-	{
-		SentrySdk::setCurrentHub($this->originalHub);
+		// Reset Bootstrap::$capturedEvents before each test
+		$ref = new ReflectionProperty(Bootstrap::class, 'capturedEvents');
+		$ref->setValue(null, []);
 	}
 
 	/**
@@ -45,13 +37,25 @@ class SentryPanelTest extends TestCase
 			'securityIntegration' => true,
 			'sessionIntegration' => true,
 			'performanceMonitoring' => false,
+			'tracyCapturedEvents' => true,
 		], $overrides);
+	}
+
+	private function recordEvents(int $count, string $prefix = 'error'): void
+	{
+		for ($i = 0; $i < $count; $i++) {
+			Bootstrap::recordEvent([
+				'type' => 'exception',
+				'value' => $prefix . ' ' . $i,
+				'level' => 'error',
+				'time' => microtime(true),
+			]);
+		}
 	}
 
 	public function testGetTabReturnsHtml(): void
 	{
-		$logger = new SentryLogger(true, [ILogger::ERROR]);
-		$panel = new SentryPanel($this->createConfig(), $logger);
+		$panel = new SentryPanel($this->createConfig());
 
 		$tab = $panel->getTab();
 		Assert::type('string', $tab);
@@ -60,8 +64,7 @@ class SentryPanelTest extends TestCase
 
 	public function testGetTabShowsZeroWhenNoEvents(): void
 	{
-		$logger = new SentryLogger(true, [ILogger::ERROR]);
-		$panel = new SentryPanel($this->createConfig(), $logger);
+		$panel = new SentryPanel($this->createConfig());
 
 		$tab = $panel->getTab();
 		Assert::contains('(0)', $tab);
@@ -69,21 +72,27 @@ class SentryPanelTest extends TestCase
 
 	public function testGetTabShowsEventCount(): void
 	{
-		SentrySdk::setCurrentHub(new RecordingHub());
+		Bootstrap::recordEvent([
+			'type' => 'exception',
+			'value' => 'RuntimeException: err1',
+			'level' => 'error',
+			'time' => microtime(true),
+		]);
+		Bootstrap::recordEvent([
+			'type' => 'message',
+			'value' => 'err2',
+			'level' => 'error',
+			'time' => microtime(true),
+		]);
 
-		$logger = new SentryLogger(true, [ILogger::ERROR, ILogger::EXCEPTION]);
-		$logger->log(new \RuntimeException('err1'), ILogger::EXCEPTION);
-		$logger->log('err2', ILogger::ERROR);
-
-		$panel = new SentryPanel($this->createConfig(), $logger);
+		$panel = new SentryPanel($this->createConfig());
 		$tab = $panel->getTab();
 		Assert::contains('(2)', $tab);
 	}
 
 	public function testGetPanelShowsConfigValues(): void
 	{
-		$logger = new SentryLogger(true, [ILogger::ERROR]);
-		$panel = new SentryPanel($this->createConfig(), $logger);
+		$panel = new SentryPanel($this->createConfig());
 
 		$html = $panel->getPanel();
 		Assert::contains('production', $html);
@@ -95,8 +104,7 @@ class SentryPanelTest extends TestCase
 
 	public function testGetPanelShowsNotInitialized(): void
 	{
-		$logger = new SentryLogger(true, [ILogger::ERROR]);
-		$panel = new SentryPanel($this->createConfig(), $logger);
+		$panel = new SentryPanel($this->createConfig());
 
 		$html = $panel->getPanel();
 		Assert::contains('Not initialized', $html);
@@ -104,10 +112,9 @@ class SentryPanelTest extends TestCase
 
 	public function testDsnMasking(): void
 	{
-		$logger = new SentryLogger(true, [ILogger::ERROR]);
 		$panel = new SentryPanel($this->createConfig([
 			'dsn' => 'https://abc123@o123.ingest.sentry.io/456',
-		]), $logger);
+		]));
 
 		$html = $panel->getPanel();
 		Assert::notContains('abc123', $html);
@@ -116,10 +123,9 @@ class SentryPanelTest extends TestCase
 
 	public function testDsnMaskingNotConfigured(): void
 	{
-		$logger = new SentryLogger(true, [ILogger::ERROR]);
 		$panel = new SentryPanel($this->createConfig([
 			'dsn' => null,
-		]), $logger);
+		]));
 
 		$html = $panel->getPanel();
 		Assert::contains('not configured', $html);
@@ -127,11 +133,10 @@ class SentryPanelTest extends TestCase
 
 	public function testGetPanelShowsIntegrations(): void
 	{
-		$logger = new SentryLogger(true, [ILogger::ERROR]);
 		$panel = new SentryPanel($this->createConfig([
 			'applicationIntegration' => true,
 			'performanceMonitoring' => false,
-		]), $logger);
+		]));
 
 		$html = $panel->getPanel();
 		Assert::contains('Application', $html);
@@ -142,29 +147,20 @@ class SentryPanelTest extends TestCase
 
 	public function testEventTableLimit(): void
 	{
-		SentrySdk::setCurrentHub(new RecordingHub());
+		$this->recordEvents(60);
 
-		$logger = new SentryLogger(true, [ILogger::ERROR]);
-		for ($i = 0; $i < 60; $i++) {
-			$logger->log('error ' . $i, ILogger::ERROR);
-		}
-
-		$panel = new SentryPanel($this->createConfig(), $logger);
+		$panel = new SentryPanel($this->createConfig());
 		$html = $panel->getPanel();
 
-		// Total count is shown in the heading
 		Assert::contains('(60)', $html);
-		// Hidden events info is shown
 		Assert::contains('10 more events hidden', $html);
-		// Last displayed event is #50 (error 49), event #51 (error 50) is hidden
 		Assert::contains('error 49', $html);
 		Assert::notContains('error 50', $html);
 	}
 
 	public function testNoEventsMessage(): void
 	{
-		$logger = new SentryLogger(true, [ILogger::ERROR]);
-		$panel = new SentryPanel($this->createConfig(), $logger);
+		$panel = new SentryPanel($this->createConfig());
 
 		$html = $panel->getPanel();
 		Assert::contains('No events captured', $html);

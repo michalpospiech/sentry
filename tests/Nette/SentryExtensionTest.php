@@ -164,6 +164,7 @@ class SentryExtensionTest extends TestCase
 			'sessionIntegration'     => true,
 			'performanceMonitoring'  => false,
 			'tracyPanel'             => true,
+			'tracyCapturedEvents'    => true,
 		];
 
 		// Should not throw - all documented keys are valid

@@ -15,6 +15,7 @@ use function is_int;
 use function is_object;
 use function is_string;
 use function method_exists;
+use function microtime;
 use function str_replace;
 use function strlen;
 use function strtolower;
@@ -152,7 +153,10 @@ final class Config
 			// e.g. 'dev' if you want to disable in dev even with DSN set
 		]);
 
-		return static function ($event) use ($redactKeys, $dropEnvironments, $config) {
+		$recordEvents = (bool) self::pick($config, 'tracyPanel', false)
+			&& (bool) self::pick($config, 'tracyCapturedEvents', true);
+
+		return static function ($event) use ($redactKeys, $dropEnvironments, $config, $recordEvents) {
 			// Drop by environment
 			$env = self::pick($config, 'environment', self::env('APP_ENV', self::env('SENTRY_ENVIRONMENT', 'prod')));
 			if (in_array((string) $env, $dropEnvironments, true)) {
@@ -181,6 +185,43 @@ final class Config
 				}
 			} catch (Throwable $exception) {
 				// ignore
+			}
+
+			// Record event for Tracy panel
+			if ($recordEvents) {
+				try {
+					$message = '';
+					if (is_object($event) && method_exists($event, 'getMessage')) {
+						$message = (string) $event->getMessage();
+					}
+
+					if ($message === '' && is_object($event) && method_exists($event, 'getExceptions')) {
+						$exceptions = $event->getExceptions();
+						if (is_array($exceptions) && count($exceptions) > 0) {
+							$first = $exceptions[0];
+							$type = is_object($first) && method_exists($first, 'getType') ? $first->getType() : '';
+							$val = is_object($first) && method_exists($first, 'getValue') ? $first->getValue() : '';
+							$message = ($type !== '' && $val !== '') ? $type . ': ' . $val : ($type . $val);
+						}
+					}
+
+					$level = 'error';
+					if (is_object($event) && method_exists($event, 'getLevel')) {
+						$eventLevel = $event->getLevel();
+						if ($eventLevel !== null) {
+							$level = (string) $eventLevel;
+						}
+					}
+
+					Bootstrap::recordEvent([
+						'type' => $message !== '' && is_object($event) && method_exists($event, 'getExceptions') && count($event->getExceptions()) > 0 ? 'exception' : 'message',
+						'value' => $message !== '' ? $message : 'unknown event',
+						'level' => $level,
+						'time' => microtime(true),
+					]);
+				} catch (Throwable $e) {
+					// Never block event sending
+				}
 			}
 
 			return $event;

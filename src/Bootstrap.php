@@ -27,9 +27,28 @@ final class Bootstrap
 	/** @var bool */
 	private static $initialized = false;
 
+	/** @var list<array{type: string, value: string, level: string, time: float}> */
+	private static array $capturedEvents = [];
+
 	public static function isInitialized(): bool
 	{
 		return self::$initialized;
+	}
+
+	/**
+	 * @return list<array{type: string, value: string, level: string, time: float}>
+	 */
+	public static function getCapturedEvents(): array
+	{
+		return self::$capturedEvents;
+	}
+
+	/**
+	 * @param array{type: string, value: string, level: string, time: float} $event
+	 */
+	public static function recordEvent(array $event): void
+	{
+		self::$capturedEvents[] = $event;
 	}
 
 	/**

@@ -66,6 +66,7 @@ final class SentryExtension extends CompilerExtension
 			'sessionIntegration' => Expect::bool()->default(true),
 			'performanceMonitoring' => Expect::bool()->default(false),
 			'tracyPanel' => Expect::bool()->default(true),
+			'tracyCapturedEvents' => Expect::bool()->default(true),
 		])->castTo('array');
 	}
 
@@ -111,7 +112,7 @@ final class SentryExtension extends CompilerExtension
 
 		if ($config['tracyPanel'] && interface_exists(IBarPanel::class)) {
 			$builder->addDefinition($this->prefix('panel'))
-				->setFactory(SentryPanel::class, [$config, new Reference($this->prefix('sentryLogger'))])
+				->setFactory(SentryPanel::class, [$config])
 				->setAutowired(false);
 		}
 	}
