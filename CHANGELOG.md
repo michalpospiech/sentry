@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Fixed
 - Removed trailing commas in function call arguments (`ApplicationIntegration`, `SentryLogger`, `SentryPanel`) — trailing commas in calls require PHP 7.3+.
 - Removed return type `?string` and parameter type hint `string` from `MultiLogger::log()` and `SentryLogger::log()` to match `Tracy\ILogger` interface signature on PHP 7.2.
+- PHPStan configs: `phpstan.neon` (PHP 8.2) now excludes `src/Nette72/`, `phpstan-72.neon` (PHP 7.2) now correctly analyzes `src/Nette72/` and excludes only `src/Nette/`.
 
 ### Added
 - `ext-json` declared in `composer.json` `require` section.

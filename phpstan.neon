@@ -8,3 +8,5 @@ parameters:
 		- phpt
 	paths:
 		- ./src
+	excludePaths:
+		- ./src/Nette72
