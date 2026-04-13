@@ -14,8 +14,8 @@ use function ini_get;
 use function is_callable;
 use function is_string;
 use function register_shutdown_function;
-use function str_contains;
 use function strlen;
+use function strpos;
 use function strtolower;
 use function trim;
 use const PHP_SAPI;
@@ -237,7 +237,7 @@ final class Bootstrap
 		}
 
 		// X-Forwarded-Host may contain multiple hosts (comma-separated); take the first
-		if ($trustProxy && str_contains($host, ',')) {
+		if ($trustProxy && strpos($host, ',') !== false) {
 			$host = trim(explode(',', $host)[0]);
 		}
 

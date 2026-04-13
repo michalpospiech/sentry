@@ -10,3 +10,4 @@ parameters:
 		- ./src
 	excludePaths:
 		- ./src/Nette
+		- ./src/Nette72

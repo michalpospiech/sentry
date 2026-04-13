@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-04-13
+
+### Added
+- **PHP 7.2 compatible Nette integration** (`eSportsCZ\Sentry\Nette72`) — full mirror of `src/Nette/` with PHP 7.2 syntax; all features preserved (extension, Tracy bridge, Tracy panel, Application/Security/Session integrations, Performance Monitor).
+- Complete test suite for `Nette72` classes in `tests/Nette72/`.
+
+### Fixed
+- `str_contains()` in `Bootstrap::resolveRequestUrl()` replaced with `strpos()` for PHP 7.2 compatibility.
+
 ## [2.0.0] - 2026-04-05
 
 ### Added
@@ -79,6 +88,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - `Bootstrap::setUser()`, `Bootstrap::tag()`, `Bootstrap::flush()` helper methods.
 - `BootstrapTest` and `ConfigTest`.
 
+[2.1.0]: https://bitbucket.org/esportscz/sentry/src/2.1.0
 [2.0.0]: https://bitbucket.org/esportscz/sentry/src/2.0.0
 [1.3.2]: https://bitbucket.org/esportscz/sentry/src/1.3.2
 [1.3.1]: https://bitbucket.org/esportscz/sentry/src/1.3.1
