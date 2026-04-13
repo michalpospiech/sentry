@@ -60,6 +60,8 @@ final class SentryLogger implements ILogger
 
 	/**
 	 * @param mixed $value
+	 * @param string $level
+	 * @return string|null
 	 */
 	public function log($value, $level = ILogger::INFO)
 	{
