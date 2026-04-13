@@ -97,6 +97,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - `Bootstrap::setUser()`, `Bootstrap::tag()`, `Bootstrap::flush()` helper methods.
 - `BootstrapTest` and `ConfigTest`.
 
+[2.1.1]: https://bitbucket.org/esportscz/sentry/src/2.1.1
 [2.1.0]: https://bitbucket.org/esportscz/sentry/src/2.1.0
 [2.0.0]: https://bitbucket.org/esportscz/sentry/src/2.0.0
 [1.3.2]: https://bitbucket.org/esportscz/sentry/src/1.3.2
