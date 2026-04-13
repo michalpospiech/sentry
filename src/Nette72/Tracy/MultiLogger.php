@@ -19,8 +19,9 @@ final class MultiLogger implements ILogger
 
 	/**
 	 * @param mixed $value
+	 * @param string $level
 	 */
-	public function log($value, string $level = ILogger::INFO): ?string
+	public function log($value, $level = ILogger::INFO)
 	{
 		$result = null;
 		foreach ($this->loggers as $logger) {

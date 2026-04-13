@@ -66,19 +66,19 @@ final class SentryPanel implements IBarPanel
 					. '12.3 38.1 38.1 0 0 1 5.1 19v3h19.7v-3a57.5 57.5 0 0 0-7.8-28.8A57.5 '
 					. '57.5 0 0 0 31.5 24l7.5-13a1.2 1.2 0 0 1 1-.6 1.2 1.2 0 0 1 1 .6l32.7 '
 					. '56.5a1.2 1.2 0 0 1 0 1.2 1.1 1.1 0 0 1-1 .6H65v6.2h7.7a7.1 7.1 0 0 0 '
-					. '6.3-3.7z"/>'),
+					. '6.3-3.7z"/>')
 		);
 
 		$label = $captureEnabled ? ' Sentry (' . $count . ')' : ' Sentry';
 		$tab->addHtml(
-			Html::el('span')->class('tracy-label')->setText($label),
+			Html::el('span')->class('tracy-label')->setText($label)
 		);
 
 		if (!Bootstrap::isInitialized()) {
 			$tab->addHtml(
 				Html::el('span')
 					->style('color:#f44336;margin-left:2px;font-size:10px;vertical-align:super')
-					->setHtml('&#x25CF;'),
+					->setHtml('&#x25CF;')
 			);
 		}
 
@@ -197,8 +197,8 @@ final class SentryPanel implements IBarPanel
 		if ($hidden > 0) {
 			$section->addHtml(
 				Html::el('p')->addHtml(
-					Html::el('em')->setText('... and ' . $hidden . ' more events hidden.'),
-				),
+					Html::el('em')->setText('... and ' . $hidden . ' more events hidden.')
+				)
 			);
 		}
 

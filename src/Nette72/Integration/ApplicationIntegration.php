@@ -23,7 +23,7 @@ final class ApplicationIntegration
 				Breadcrumb::TYPE_NAVIGATION,
 				'nette.presenter',
 				$presenterName . ':' . $action,
-				['presenter' => $presenterName, 'action' => $action, 'params' => $params],
+				['presenter' => $presenterName, 'action' => $action, 'params' => $params]
 			));
 		} catch (Throwable $e) {
 			// Never block the application

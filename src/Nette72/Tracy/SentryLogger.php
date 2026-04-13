@@ -61,7 +61,7 @@ final class SentryLogger implements ILogger
 	/**
 	 * @param mixed $value
 	 */
-	public function log($value, string $level = ILogger::INFO): ?string
+	public function log($value, $level = ILogger::INFO)
 	{
 		if (!in_array($level, $this->captureLevels, true)) {
 			return null;
@@ -81,7 +81,7 @@ final class SentryLogger implements ILogger
 			} elseif ($this->captureMessages) {
 				$hub->captureMessage(
 					(string) $value,
-					self::mapSeverity($level),
+					self::mapSeverity($level)
 				);
 				$this->capturedEvents[] = [
 					'type' => 'message',
