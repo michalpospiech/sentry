@@ -62,6 +62,9 @@ final class SentryLogger implements ILogger
 	 * @param mixed $value
 	 * @param string $level
 	 * @return string|null
+	 *
+	 * @phpcsSuppress SlevomatCodingStandard.TypeHints.ParameterTypeHint.MissingNativeTypeHint
+	 * @phpcsSuppress SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingNativeTypeHint
 	 */
 	public function log($value, $level = ILogger::INFO)
 	{

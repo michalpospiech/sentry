@@ -21,8 +21,10 @@ final class MultiLogger implements ILogger
 	 * @param mixed $value
 	 * @param string $level
 	 * @return string|null
+	 *
+	 * @phpcsSuppress SlevomatCodingStandard.TypeHints.ParameterTypeHint.MissingNativeTypeHint
+	 * @phpcsSuppress SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingNativeTypeHint
 	 */
-	// phpcs:ignore SlevomatCodingStandard.TypeHints.ParameterTypeHint.MissingNativeTypeHint
 	public function log($value, $level = ILogger::INFO)
 	{
 		$result = null;
