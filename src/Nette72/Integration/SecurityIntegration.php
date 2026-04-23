@@ -50,7 +50,10 @@ final class SecurityIntegration
 						if ($this->sendDefaultPii) {
 							$email = $identity instanceof SimpleIdentity
 								? ($identity->getData()['email'] ?? null)
-								: (method_exists($identity, 'getData') ? ($identity->getData()['email'] ?? null) : null);
+								: (method_exists(
+									$identity,
+									'getData'
+								) ? ($identity->getData()['email'] ?? null) : null);
 
 							$userData['email'] = $email;
 							$userData['roles'] = implode(', ', $identity->getRoles());
