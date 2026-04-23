@@ -1,6 +1,6 @@
 {
 	"name": "esportscz/sentry",
-	"version": "2.1.1",
+	"version": "2.1.2",
 	"description": "Opinionated Sentry bootstrap for PHP apps, CLI scripts, workers & Nette framework - consistent tags, async flush, Tracy bridge with debug panel, env-based config.",
 	"license": "MIT",
 	"type": "library",

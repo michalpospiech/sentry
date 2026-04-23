@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.1.2] - 2026-04-23
 
 ### Fixed
 - `SecurityIntegration` now defers reading the Nette `User` identity until a Sentry event is actually being processed. The integration registers a Sentry event processor during `Application::$onRequest` instead of calling `$user->isLoggedIn()` / `getIdentity()` eagerly. This fixes immediate logout in apps that split user management per module (e.g. `Admin` / `Front`) by switching the session storage namespace inside `Presenter::checkRequirements()` — the package used to materialize the user state against the default namespace before `checkRequirements()` ran, corrupting the session state.
@@ -103,6 +103,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - `Bootstrap::setUser()`, `Bootstrap::tag()`, `Bootstrap::flush()` helper methods.
 - `BootstrapTest` and `ConfigTest`.
 
+[2.1.2]: https://bitbucket.org/esportscz/sentry/src/2.1.2
 [2.1.1]: https://bitbucket.org/esportscz/sentry/src/2.1.1
 [2.1.0]: https://bitbucket.org/esportscz/sentry/src/2.1.0
 [2.0.0]: https://bitbucket.org/esportscz/sentry/src/2.0.0
