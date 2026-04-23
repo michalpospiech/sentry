@@ -41,7 +41,7 @@ class SecurityIntegrationTest extends TestCase
 
 		$integration->enrich();
 
-		// Nic nesmí být nastaveno ještě před vystřelením processoru
+		// Scope must stay untouched until the event processor fires
 		Assert::null($this->scope->getUser());
 
 		$event = $this->runProcessors();
@@ -105,8 +105,8 @@ class SecurityIntegrationTest extends TestCase
 
 	public function testIdentityReadDeferredUntilEventProcessing(): void
 	{
-		// Ověřuje jádro fixu: enrich() nesmí volat nic na $user ihned,
-		// čtení musí proběhnout až při zpracování konkrétní události.
+		// Core of the fix: enrich() must not touch $user eagerly;
+		// the read must happen only when an event is being processed.
 		$identity = new SimpleIdentity(7, [], []);
 		$storage = new class ($identity) implements UserStorage {
 			public int $getStateCalls = 0;
