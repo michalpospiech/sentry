@@ -8,6 +8,7 @@ use Nette\Security\IIdentity;
 use Nette\Security\SimpleIdentity;
 use Nette\Security\User;
 use Nette\Security\UserStorage;
+use Sentry\Event;
 use Sentry\SentrySdk;
 use Sentry\State\Hub;
 use Sentry\State\Scope;
@@ -40,7 +41,11 @@ class SecurityIntegrationTest extends TestCase
 
 		$integration->enrich();
 
-		$userData = $this->scope->getUser();
+		// Nic nesmí být nastaveno ještě před vystřelením processoru
+		Assert::null($this->scope->getUser());
+
+		$event = $this->runProcessors();
+		$userData = $event->getUser();
 		Assert::notNull($userData);
 		Assert::same('42', $userData->getId());
 	}
@@ -53,10 +58,12 @@ class SecurityIntegrationTest extends TestCase
 
 		$integration->enrich();
 
-		$userData = $this->scope->getUser();
+		$event = $this->runProcessors();
+		$userData = $event->getUser();
 		Assert::notNull($userData);
 		Assert::same('123', $userData->getId());
 		Assert::same('test@example.com', $userData->getEmail());
+		Assert::same('admin, editor', $userData->getMetadata()['roles'] ?? null);
 	}
 
 	public function testSendDefaultPiiFalseExcludesEmail(): void
@@ -67,7 +74,8 @@ class SecurityIntegrationTest extends TestCase
 
 		$integration->enrich();
 
-		$userData = $this->scope->getUser();
+		$event = $this->runProcessors();
+		$userData = $event->getUser();
 		Assert::notNull($userData);
 		Assert::same('99', $userData->getId());
 		Assert::null($userData->getEmail());
@@ -80,7 +88,8 @@ class SecurityIntegrationTest extends TestCase
 
 		$integration->enrich();
 
-		Assert::null($this->scope->getUser());
+		$event = $this->runProcessors();
+		Assert::null($event->getUser());
 	}
 
 	public function testNullIdentitySkipped(): void
@@ -90,7 +99,38 @@ class SecurityIntegrationTest extends TestCase
 
 		$integration->enrich();
 
-		Assert::null($this->scope->getUser());
+		$event = $this->runProcessors();
+		Assert::null($event->getUser());
+	}
+
+	public function testIdentityReadDeferredUntilEventProcessing(): void
+	{
+		// Ověřuje jádro fixu: enrich() nesmí volat nic na $user ihned,
+		// čtení musí proběhnout až při zpracování konkrétní události.
+		$identity = new SimpleIdentity(7, [], []);
+		$storage = new class ($identity) implements UserStorage {
+			public int $getStateCalls = 0;
+
+			public function __construct(private readonly IIdentity $identity) {}
+
+			public function getState(): array
+			{
+				$this->getStateCalls++;
+				return [true, $this->identity, null];
+			}
+
+			public function saveAuthentication(IIdentity $identity): void {}
+			public function clearAuthentication(bool $clearIdentity): void {}
+			public function setExpiration(?string $expire, bool $clearIdentity): void {}
+		};
+		$user = new User($storage);
+		$integration = new SecurityIntegration($user, false);
+
+		$integration->enrich();
+		Assert::same(0, $storage->getStateCalls);
+
+		$this->runProcessors();
+		Assert::true($storage->getStateCalls > 0);
 	}
 
 	public function testErrorIsolation(): void
@@ -115,6 +155,14 @@ class SecurityIntegrationTest extends TestCase
 
 		$integration->enrich();
 		Assert::true(true);
+	}
+
+	private function runProcessors(): Event
+	{
+		$event = Event::createEvent();
+		$result = $this->scope->applyToEvent($event);
+		Assert::notNull($result);
+		return $result;
 	}
 
 	private function makeUser(bool $isLoggedIn, ?IIdentity $identity): User
