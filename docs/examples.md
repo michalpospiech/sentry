@@ -112,6 +112,9 @@ sentry:
     	- exception
     	- critical
 
+    # Tracy bridge - autowire MultiLogger for Tracy\ILogger so injected loggers reach Sentry too
+    autowireLogger: true
+
     # Integrations (all enabled by default when packages are installed)
     applicationIntegration: true   # breadcrumbs per request
     securityIntegration: true      # user id/email/roles on events

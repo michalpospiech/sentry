@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-08-31
+
+### Fixed
+- **Errors logged through DI never reached Sentry in Nette applications.** `Debugger::setLogger()` only redirects Tracy's static entry point; Tracy's own DI extension registers its logger service as a `Debugger::getLogger()` factory and the generated `initialize()` materializes it *before* that call, pinning the service to the plain file logger. Anything injecting `Tracy\ILogger` by type — a Nette error presenter, an Apitte error decorator — logged to disk only. `SentryExtension` now autowires `MultiLogger` for `Tracy\ILogger` and drops autowiring from Tracy's logger service, which keeps its own service name and is still chained to by `MultiLogger`, so file logging is unaffected. In practice this is the difference between reporting every production 500 and reporting only the requests browsed with debug mode on.
+
+### Added
+- `autowireLogger` (bool, default `true`) — opt out of the autowiring change above when the application deliberately autowires a different `Tracy\ILogger` implementation.
+- `docs/nette.md` — new "Logger autowiring" section; `docs/troubleshooting.md` — new "Errors Are Only Reported in Debug Mode" section.
+
 ## [2.1.2] - 2026-04-23
 
 ### Fixed
