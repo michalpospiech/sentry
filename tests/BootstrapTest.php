@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace eSportsCZ\Sentry\Tests;
+namespace MichalPospiech\Sentry\Tests;
 
-use eSportsCZ\Sentry\Bootstrap;
+use MichalPospiech\Sentry\Bootstrap;
 use Tester\Assert;
 use Tester\TestCase;
 
@@ -62,6 +62,9 @@ class BootstrapTest extends TestCase
 		putenv('SENTRY_DSN');
 		putenv('APP_ENV');
 		putenv('BITBUCKET_COMMIT');
+		putenv('GIT_COMMIT');
+		putenv('CI_COMMIT_SHA');
+		putenv('GITHUB_SHA');
 	}
 }
 

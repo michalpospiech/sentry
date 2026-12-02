@@ -1,6 +1,6 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Sentry\Nette\Integration;
+namespace MichalPospiech\Sentry\Nette\Integration;
 
 use Nette\Application\Application;
 use Nette\Application\Request;
@@ -16,7 +16,7 @@ use function Sentry\startTransaction;
 final class PerformanceMonitor
 {
 
-	private ?Transaction $transaction = null;
+	private Transaction|null $transaction = null;
 
 	public function __construct(private readonly IRequest $httpRequest)
 	{
@@ -54,7 +54,7 @@ final class PerformanceMonitor
 		}
 	}
 
-	public function onShutdown(Application $application, ?Throwable $e = null): void
+	public function onShutdown(Application $application, Throwable|null $e = null): void
 	{
 		try {
 			if ($this->transaction !== null) {

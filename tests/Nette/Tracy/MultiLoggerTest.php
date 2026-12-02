@@ -1,10 +1,10 @@
 <?php declare(strict_types=1);
 
-namespace eSportsCZ\Sentry\Tests\Nette\Tracy;
+namespace MichalPospiech\Sentry\Tests\Nette\Tracy;
 
-use eSportsCZ\Sentry\Nette\Tracy\MultiLogger;
-use eSportsCZ\Sentry\Tests\Stub\StubLogger;
-use eSportsCZ\Sentry\Tests\Stub\ThrowingLogger;
+use MichalPospiech\Sentry\Nette\Tracy\MultiLogger;
+use MichalPospiech\Sentry\Tests\Stub\StubLogger;
+use MichalPospiech\Sentry\Tests\Stub\ThrowingLogger;
 use Tester\Assert;
 use Tester\TestCase;
 use Tracy\ILogger;

@@ -1,6 +1,6 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Sentry;
+namespace MichalPospiech\Sentry;
 
 use Sentry;
 use Throwable;
@@ -24,14 +24,13 @@ use const PHP_VERSION;
 final class Bootstrap
 {
 
-	/** @var bool */
-	private static $initialized = false;
+	private static bool $initialized = false;
 
 	/** @var list<array{type: string, value: string, level: string, time: float}> */
-	private static $capturedEvents = [];
+	private static array $capturedEvents = [];
 
 	/** @var array<string, string> */
-	private static $tags = [];
+	private static array $tags = [];
 
 	public static function isInitialized(): bool
 	{
@@ -65,7 +64,7 @@ final class Bootstrap
 	/**
 	 * @param array<string, mixed> $config
 	 */
-	public static function init(array $config = []): ?Sentry\State\HubInterface
+	public static function init(array $config = []): Sentry\State\HubInterface|null
 	{
 		if (self::$initialized) {
 			return Sentry\SentrySdk::getCurrentHub();
@@ -77,7 +76,7 @@ final class Bootstrap
 			|| !array_key_exists('dsn', $options)
 			|| !is_string($options['dsn'])
 			|| strlen(
-				trim($options['dsn'])
+				trim($options['dsn']),
 			) === 0
 		) {
 			return null;
@@ -111,7 +110,7 @@ final class Bootstrap
 			if ($logUrl) {
 				$trustProxy = array_key_exists(
 					'trust_proxy_headers',
-					$config
+					$config,
 				) && $config['trust_proxy_headers'] === true;
 				$requestUrl = self::resolveRequestUrl($trustProxy);
 				if ($requestUrl !== null) {
@@ -150,7 +149,7 @@ final class Bootstrap
 			if (array_key_exists('context_provider', $config) && is_callable($config['context_provider'])) {
 				try {
 					call_user_func($config['context_provider'], $scope);
-				} catch (Throwable $exception) {
+				} catch (Throwable) {
 					// Never block error reporting due to context
 				}
 			}
@@ -218,7 +217,7 @@ final class Bootstrap
 		}
 	}
 
-	private static function resolveRequestUrl(bool $trustProxy = false): ?string
+	private static function resolveRequestUrl(bool $trustProxy = false): string|null
 	{
 		// In CLI, REQUEST_URI is absent, so the null-check below returns null naturally.
 		if ($trustProxy) {
@@ -244,9 +243,9 @@ final class Bootstrap
 		return $scheme . '://' . trim($host) . $uri;
 	}
 
-	private static function resolveGitCommit(): ?string
+	private static function resolveGitCommit(): string|null
 	{
-		foreach (['BITBUCKET_COMMIT', 'GIT_COMMIT', 'CI_COMMIT_SHA'] as $var) {
+		foreach (['BITBUCKET_COMMIT', 'GIT_COMMIT', 'CI_COMMIT_SHA', 'GITHUB_SHA'] as $var) {
 			$v = getenv($var);
 			if (is_string($v) && strlen(trim($v)) > 0) {
 				return trim($v);

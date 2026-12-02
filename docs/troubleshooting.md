@@ -14,6 +14,27 @@ Work through this checklist in order:
 
 ---
 
+## Nette: Errors Are Only Reported in Debug Mode
+
+Symptom: exceptions show up in Sentry while browsing with debug mode on, but a production request
+that ends in a 500 leaves no event behind.
+
+In debug mode Nette does not set an error presenter, so the exception escapes `Application::run()`
+and is picked up by the Sentry SDK's global exception handler. With debug mode off, `Application`
+catches it and hands it to the error presenter - and a typical error presenter logs through an
+injected `Tracy\ILogger`, not through `Debugger::log()`. If that injected logger is Tracy's plain
+file logger, the error is written to disk and never sent.
+
+This is what `autowireLogger` (enabled by default since 2.2.0) fixes - see
+[Logger autowiring](nette.md#logger-autowiring). If you are on an older version, or you set
+`autowireLogger: false`, either inject `@sentry.multiLogger` explicitly or log through
+`Tracy\Debugger::log()`.
+
+The same applies to any other component that logs through DI: an Apitte error decorator, a Symfony
+Console error listener, a queue worker's failure handler.
+
+---
+
 ## Server Saturation / PHP-FPM Workers
 
 If your Sentry/GlitchTip endpoint is slow, overloaded, or rate-limiting requests, PHP-FPM workers can be occupied by the post-response flush even though the HTTP response was already sent via `async_flush`. Tune these knobs:

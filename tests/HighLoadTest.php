@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace eSportsCZ\Sentry\Tests;
+namespace MichalPospiech\Sentry\Tests;
 
-use eSportsCZ\Sentry\Bootstrap;
+use MichalPospiech\Sentry\Bootstrap;
 use RuntimeException;
 use Tester\Assert;
 use Tester\TestCase;

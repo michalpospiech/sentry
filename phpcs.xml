@@ -9,7 +9,7 @@
 	<arg name="cache" value="./temp/phpcs.dat"/>
 
 	<!-- Import coding-standard -->
-	<rule ref="./vendor/orisai/coding-standard/src/ruleset-7.2.xml">
+	<rule ref="./vendor/orisai/coding-standard/src/ruleset-8.2.xml">
 		<exclude name="SlevomatCodingStandard.Files.TypeNameMatchesFileName.NoMatchBetweenTypeNameAndFileName"/>
 		<exclude name="SlevomatCodingStandard.ControlStructures.DisallowShortTernaryOperator.DisallowedShortTernaryOperator"/>
 		<exclude name="SlevomatCodingStandard.Numbers.RequireNumericLiteralSeparator.RequiredNumericLiteralSeparator"/>
@@ -21,8 +21,7 @@
 	<rule ref="SlevomatCodingStandard.Files.TypeNameMatchesFileName">
 		<properties>
 			<property name="rootNamespaces" type="array">
-				<element key="src" value="eSportsCZ/Sentry"/>
-				<element key="src/Nette" value="eSportsCZ/Sentry/Nette"/>
+				<element key="src" value="MichalPospiech/Sentry"/>
 			</property>
 		</properties>
 	</rule>

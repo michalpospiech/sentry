@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace eSportsCZ\Sentry\Tests\Nette\Integration;
+namespace MichalPospiech\Sentry\Tests\Nette\Integration;
 
-use eSportsCZ\Sentry\Bootstrap;
-use eSportsCZ\Sentry\Nette\Integration\SessionIntegration;
+use MichalPospiech\Sentry\Bootstrap;
+use MichalPospiech\Sentry\Nette\Integration\SessionIntegration;
 use Nette\Http\Session;
 use ReflectionProperty;
 use Sentry\SentrySdk;

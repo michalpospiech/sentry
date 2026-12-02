@@ -1,6 +1,6 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Sentry;
+namespace MichalPospiech\Sentry;
 
 use Closure;
 use Throwable;
@@ -44,7 +44,7 @@ final class Config
 		$environment = (string) self::pick(
 			$config,
 			'environment',
-			self::env('APP_ENV', self::env('SENTRY_ENVIRONMENT', 'production'))
+			self::env('APP_ENV', self::env('SENTRY_ENVIRONMENT', 'production')),
 		);
 
 		$release = self::pick($config, 'release', self::detectRelease($config));
@@ -52,19 +52,19 @@ final class Config
 		$serverName = self::pick(
 			$config,
 			'server_name',
-			self::env('HOSTNAME', self::env('SENTRY_SERVER_NAME', $_SERVER['SERVER_NAME'] ?? ''))
+			self::env('HOSTNAME', self::env('SENTRY_SERVER_NAME', $_SERVER['SERVER_NAME'] ?? '')),
 		);
 
 		//sampling
 		$sampleRate = self::pick(
 			$config,
 			'sample_rate',
-			self::normalizeNullableFloat(self::envFloat('SENTRY_SAMPLE_RATE', 1.0))
+			self::normalizeNullableFloat(self::envFloat('SENTRY_SAMPLE_RATE', 1.0)),
 		);
 		$tracesSampleRate = self::pick(
 			$config,
 			'traces_sample_rate',
-			self::normalizeNullableFloat(self::envFloat('SENTRY_TRACES_SAMPLE_RATE'))
+			self::normalizeNullableFloat(self::envFloat('SENTRY_TRACES_SAMPLE_RATE')),
 		);
 
 		// privacy
@@ -106,7 +106,7 @@ final class Config
 			'http_connect_timeout' => (int) self::pick(
 				$config,
 				'http_connect_timeout',
-				self::envInt('SENTRY_HTTP_CONNECT_TIMEOUT', 2)
+				self::envInt('SENTRY_HTTP_CONNECT_TIMEOUT', 2),
 			),
 			'http_timeout' => (int) self::pick($config, 'http_timeout', self::envInt('SENTRY_HTTP_TIMEOUT', 5)),
 
@@ -183,7 +183,7 @@ final class Config
 						$event->setRequest($req);
 					}
 				}
-			} catch (Throwable $exception) {
+			} catch (Throwable) {
 				// ignore
 			}
 
@@ -216,15 +216,15 @@ final class Config
 					Bootstrap::recordEvent([
 						'type' => $message !== '' && is_object($event) && method_exists(
 							$event,
-							'getExceptions'
+							'getExceptions',
 						) && count(
-							$event->getExceptions()
+							$event->getExceptions(),
 						) > 0 ? 'exception' : 'message',
 						'value' => $message !== '' ? $message : 'unknown event',
 						'level' => $level,
 						'time' => microtime(true),
 					]);
-				} catch (Throwable $e) {
+				} catch (Throwable) {
 					// Never block event sending
 				}
 			}
@@ -234,11 +234,9 @@ final class Config
 	}
 
 	/**
-	 * @param mixed $value
 	 * @param array<string> $keys
-	 * @return array|mixed
 	 */
-	private static function redactArray($value, array $keys)
+	private static function redactArray(mixed $value, array $keys): mixed
 	{
 		if (!is_array($value)) {
 			return $value;
@@ -268,7 +266,7 @@ final class Config
 	/**
 	 * @param array<string, mixed> $config
 	 */
-	private static function detectRelease(array $config): ?string
+	private static function detectRelease(array $config): string|null
 	{
 		// prefer explicit config
 		if (array_key_exists('release', $config) && $config['release']) {
@@ -281,6 +279,7 @@ final class Config
 			'BITBUCKET_COMMIT',
 			'GIT_COMMIT',
 			'CI_COMMIT_SHA',
+			'GITHUB_SHA',
 		];
 
 		foreach ($candidates as $k) {
@@ -293,10 +292,7 @@ final class Config
 		return null;
 	}
 
-	/**
-	 * @param mixed $v
-	 */
-	public static function normalizeNullableFloat($v): float
+	public static function normalizeNullableFloat(mixed $v): float
 	{
 		if (!is_float($v) && !is_int($v)) {
 			return 0.0;
@@ -315,19 +311,13 @@ final class Config
 
 	/**
 	 * @param array<string, mixed> $config
-	 * @param mixed $default
-	 * @return mixed
 	 */
-	private static function pick(array $config, string $key, $default)
+	private static function pick(array $config, string $key, mixed $default): mixed
 	{
 		return array_key_exists($key, $config) ? $config[$key] : $default;
 	}
 
-	/**
-	 * @param mixed $default
-	 * @return mixed
-	 */
-	private static function env(string $key, $default = null)
+	private static function env(string $key, mixed $default = null): mixed
 	{
 		$v = getenv($key);
 		if ($v === false || trim($v) === '') {
@@ -349,7 +339,7 @@ final class Config
 		return in_array($v, ['1', 'true', 'yes', 'on'], true);
 	}
 
-	private static function envFloat(string $key, ?float $default = null): ?float
+	private static function envFloat(string $key, float|null $default = null): float|null
 	{
 		$v = self::env($key);
 		if ($v === null) {
@@ -359,7 +349,7 @@ final class Config
 		return (float) $v;
 	}
 
-	private static function envInt(string $key, ?int $default = null): ?int
+	private static function envInt(string $key, int|null $default = null): int|null
 	{
 		$v = self::env($key);
 		if ($v === null) {

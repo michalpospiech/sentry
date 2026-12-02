@@ -1,6 +1,6 @@
 # Nette Integration
 
-> Requires PHP `^8.1` and `nette/di ^3.2`.
+> Requires PHP `^8.2` and `nette/di ^3.2`.
 
 The `SentryExtension` is a Nette DI compiler extension that wires `Bootstrap::init()` into the DI container lifecycle, registers the Tracy bridge, and optionally enables Application, Security, Session, and Performance Monitoring integrations.
 
@@ -9,7 +9,7 @@ The `SentryExtension` is a Nette DI compiler extension that wires `Bootstrap::in
 ## Installation
 
 ```sh
-composer require esportscz/sentry
+composer require michalpospiech/sentry
 ```
 
 The Nette integration depends on `nette/di` and `tracy/tracy`. Additional integrations require the following packages (install only what your project uses):
@@ -30,7 +30,7 @@ Register the extension in your `config.neon`:
 
 ```neon
 extensions:
-    sentry: eSportsCZ\Sentry\Nette\SentryExtension
+    sentry: MichalPospiech\Sentry\Nette\SentryExtension
 
 sentry:
     dsn: %env.SENTRY_DSN%
@@ -53,7 +53,7 @@ sentry:
     enabled: true                    # fallback: SENTRY_ENABLED (default: true)
     dsn: %env.SENTRY_DSN%            # fallback: SENTRY_DSN
     environment: production          # fallback: APP_ENV / SENTRY_ENVIRONMENT
-    release: null                    # fallback: APP_VERSION / BITBUCKET_COMMIT / GIT_COMMIT / CI_COMMIT_SHA
+    release: null                    # fallback: APP_VERSION / BITBUCKET_COMMIT / GIT_COMMIT / CI_COMMIT_SHA / GITHUB_SHA
     server_name: null                # fallback: HOSTNAME / SENTRY_SERVER_NAME
 
     # Identification tags (strongly recommended)
@@ -95,6 +95,7 @@ sentry:
     	- error
     	- exception
     	- critical
+    autowireLogger: true
 
     # Integrations
     applicationIntegration: true
@@ -126,6 +127,7 @@ The extension automatically registers a `SentryLogger` and replaces Tracy's defa
 
 - `SentryLogger` implements `Tracy\ILogger` and forwards log events to Sentry.
 - `MultiLogger` wraps the original Tracy logger and `SentryLogger`. Both receive every log call. The original Tracy logger's file path is returned as the result.
+- `MultiLogger` is also the service autowired for `Tracy\ILogger`, so classes that take a logger through DI report to Sentry as well - see [Logger autowiring](#logger-autowiring).
 - Exceptions (`Throwable`) are captured via `captureException`. Other messages are captured via `captureMessage` (only when `captureMessages: true`).
 - The Tracy-to-Sentry severity mapping is:
 
@@ -159,6 +161,33 @@ sentry:
     dsn: %env.SENTRY_DSN%
     captureMessages: false
 ```
+
+### Logger autowiring
+
+`Debugger::setLogger()` only redirects Tracy's static entry point - `Debugger::log()` and Tracy's own
+error handlers. It does not change what the DI container hands to a class that asks for a logger.
+
+Tracy's DI extension registers its logger service as a `Debugger::getLogger()` factory and the
+generated `initialize()` materializes it *before* this extension redirects the static entry point, so
+that service is pinned to the plain file logger for the whole request. Without intervention, every
+class injecting `Tracy\ILogger` by type - a Nette error presenter, an Apitte error decorator, any
+service that logs through DI - would write to disk only and never reach Sentry.
+
+The extension therefore autowires `MultiLogger` for `Tracy\ILogger` and drops autowiring from
+Tracy's own logger service. Nothing is lost: the original logger keeps its own service name
+(`tracy.logger`), stays injectable by name, and `MultiLogger` still chains to it, so file logging is
+unaffected.
+
+Turn it off when the application deliberately autowires a different `Tracy\ILogger` implementation:
+
+```neon
+sentry:
+    dsn: %env.SENTRY_DSN%
+    autowireLogger: false
+```
+
+With `autowireLogger: false`, only `Debugger::log()` and Tracy's error handlers reach Sentry;
+anything injecting `Tracy\ILogger` does not.
 
 ---
 

@@ -5,7 +5,8 @@
 /.idea export-ignore
 /Dockerfile export-ignore
 /docker-compose.yml export-ignore
-/bitbucket-pipelines.yml export-ignore
+/.github export-ignore
+/CLAUDE.md export-ignore
 /phpcs.xml export-ignore
 /phpstan.neon export-ignore
 /composer.lock export-ignore

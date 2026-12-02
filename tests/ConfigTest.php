@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace eSportsCZ\Sentry\Tests;
+namespace MichalPospiech\Sentry\Tests;
 
-use eSportsCZ\Sentry\Config;
+use MichalPospiech\Sentry\Config;
 use Tester\Assert;
 use Tester\TestCase;
 
@@ -71,13 +71,13 @@ class ConfigTest extends TestCase
 		putenv('SENTRY_DSN=https://examplePublicKey@o0.ingest.sentry.io/0');
 
 		$options = Config::buildOptions([
-			'in_app_include' => ['App\\', 'eSportsCZ\\'],
+			'in_app_include' => ['App\\', 'MichalPospiech\\'],
 			'options' => [
 				'max_breadcrumbs' => 50,
 			],
 		]);
 
-		Assert::same(['App\\', 'eSportsCZ\\'], $options['in_app_include']);
+		Assert::same(['App\\', 'MichalPospiech\\'], $options['in_app_include']);
 		Assert::same(50, $options['max_breadcrumbs']);
 	}
 
@@ -93,6 +93,9 @@ class ConfigTest extends TestCase
 		putenv('APP_VERSION');
 		putenv('SENTRY_RELEASE');
 		putenv('BITBUCKET_COMMIT');
+		putenv('GIT_COMMIT');
+		putenv('CI_COMMIT_SHA');
+		putenv('GITHUB_SHA');
 		putenv('HOSTNAME');
 		putenv('SENTRY_SERVER_NAME');
 	}

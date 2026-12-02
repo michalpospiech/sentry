@@ -1,6 +1,6 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Sentry;
+namespace MichalPospiech\Sentry;
 
 use Psr\Log\LoggerInterface;
 use Sentry\Dsn;
@@ -12,11 +12,9 @@ use function array_filter;
 final class ConfigurationBuilder
 {
 
-	/** @var bool|null */
-	private $attachMetricCodeLocations;
+	private bool|null $attachMetricCodeLocations = null;
 
-	/** @var bool|null */
-	private $attachStacktrace;
+	private bool|null $attachStacktrace = null;
 
 	/** @var callable|null */
 	private $beforeBreadcrumb;
@@ -39,143 +37,107 @@ final class ConfigurationBuilder
 	/** @var callable|null */
 	private $beforeSendTransaction;
 
-	/** @var bool|null */
-	private $captureSilencedErrors;
+	private bool|null $captureSilencedErrors = null;
 
 	/** @var array<string, callable>|null */
-	private $classSerializers;
+	private array|null $classSerializers = null;
 
-	/** @var int|null */
-	private $contextLines;
+	private int|null $contextLines = null;
 
-	/** @var bool|null */
-	private $defaultIntegrations;
+	private bool|null $defaultIntegrations = null;
 
-	/** @var string|bool|Dsn|null */
-	private $dsn;
+	private string|bool|Dsn|null $dsn = null;
 
-	/** @var bool|null */
-	private $enableMetrics;
+	private bool|null $enableMetrics = null;
 
-	/** @var bool|null */
-	private $enableLogs;
+	private bool|null $enableLogs = null;
 
-	/** @var bool|null */
-	private $enableTracing;
+	private bool|null $enableTracing = null;
 
-	/** @var string|null */
-	private $environment;
+	private string|null $environment = null;
 
-	/** @var int|null */
-	private $errorTypes;
+	private int|null $errorTypes = null;
 
-	/** @var HttpClientInterface|null */
-	private $httpClient;
+	private HttpClientInterface|null $httpClient = null;
 
-	/** @var bool|null */
-	private $httpCompression;
+	private bool|null $httpCompression = null;
 
-	/** @var int|float|null */
-	private $httpConnectTimeout;
+	private int|float|null $httpConnectTimeout = null;
 
-	/** @var string|null */
-	private $httpProxy;
+	private string|null $httpProxy = null;
 
-	/** @var string|null */
-	private $httpProxyAuthentication;
+	private string|null $httpProxyAuthentication = null;
 
-	/** @var bool|null */
-	private $httpSslNativeCa;
+	private bool|null $httpSslNativeCa = null;
 
-	/** @var bool|null */
-	private $httpSslVerifyPeer;
+	private bool|null $httpSslVerifyPeer = null;
 
-	/** @var int|float|null */
-	private $httpTimeout;
+	private int|float|null $httpTimeout = null;
 
-	/** @var bool|null */
-	private $httpEnableCurlShareHandle;
+	private bool|null $httpEnableCurlShareHandle = null;
 
 	/** @var array<class-string>|null */
-	private $ignoreExceptions;
+	private array|null $ignoreExceptions = null;
 
 	/** @var array<string>|null */
-	private $ignoreTransactions;
+	private array|null $ignoreTransactions = null;
 
 	/** @var array<string>|null */
-	private $inAppExclude;
+	private array|null $inAppExclude = null;
 
 	/** @var array<string>|null */
-	private $inAppInclude;
+	private array|null $inAppInclude = null;
 
 	/** @var array<IntegrationInterface>|callable|null */
 	private $integrations;
 
-	/** @var LoggerInterface|null */
-	private $logger;
+	private LoggerInterface|null $logger = null;
 
-	/** @var int|null */
-	private $logFlushThreshold;
+	private int|null $logFlushThreshold = null;
 
-	/** @var int|null */
-	private $metricFlushThreshold;
+	private int|null $metricFlushThreshold = null;
 
-	/** @var int|null */
-	private $maxBreadcrumbs;
+	private int|null $maxBreadcrumbs = null;
 
-	/** @var string|null */
-	private $maxRequestBodySize;
+	private string|null $maxRequestBodySize = null;
 
-	/** @var int|null */
-	private $maxValueLength;
+	private int|null $maxValueLength = null;
 
-	/** @var int|null */
-	private $orgId;
+	private int|null $orgId = null;
 
 	/** @var array<string>|null */
-	private $prefixes;
+	private array|null $prefixes = null;
 
-	/** @var int|float|null */
-	private $profilesSampleRate;
+	private int|float|null $profilesSampleRate = null;
 
-	/** @var string|null */
-	private $release;
+	private string|null $release = null;
 
-	/** @var int|float|null */
-	private $sampleRate;
+	private int|float|null $sampleRate = null;
 
-	/** @var bool|null */
-	private $sendDefaultPii;
+	private bool|null $sendDefaultPii = null;
 
-	/** @var string|null */
-	private $serverName;
+	private string|null $serverName = null;
 
-	/** @var bool|string|null */
-	private $spotlight;
+	private bool|string|null $spotlight = null;
 
-	/** @var string|null */
-	private $spotlightUrl;
+	private string|null $spotlightUrl = null;
 
-	/** @var bool|null */
-	private $strictTraceContinuation;
+	private bool|null $strictTraceContinuation = null;
 
-	/** @var bool|null */
-	private $strictTracePropagation;
+	private bool|null $strictTracePropagation = null;
 
 	/** @var array<string>|null */
-	private $tags;
+	private array|null $tags = null;
 
 	/** @var array<string>|null */
-	private $tracePropagationTargets;
+	private array|null $tracePropagationTargets = null;
 
-	/** @var int|float|null */
-	private $tracesSampleRate;
+	private int|float|null $tracesSampleRate = null;
 
 	/** @var callable|null */
 	private $tracesSampler;
 
-	/** @var TransportInterface|null */
-	private $transport;
+	private TransportInterface|null $transport = null;
 
 	private function __construct()
 	{
@@ -241,70 +203,70 @@ final class ConfigurationBuilder
 		return new self();
 	}
 
-	public function withAttachMetricCodeLocations(?bool $attachMetricCodeLocations): self
+	public function withAttachMetricCodeLocations(bool|null $attachMetricCodeLocations): self
 	{
 		$this->attachMetricCodeLocations = $attachMetricCodeLocations;
 
 		return $this;
 	}
 
-	public function withAttachStacktrace(?bool $attachStacktrace): self
+	public function withAttachStacktrace(bool|null $attachStacktrace): self
 	{
 		$this->attachStacktrace = $attachStacktrace;
 
 		return $this;
 	}
 
-	public function withBeforeBreadcrumb(?callable $beforeBreadcrumb): self
+	public function withBeforeBreadcrumb(callable|null $beforeBreadcrumb): self
 	{
 		$this->beforeBreadcrumb = $beforeBreadcrumb;
 
 		return $this;
 	}
 
-	public function withBeforeSend(?callable $beforeSend): self
+	public function withBeforeSend(callable|null $beforeSend): self
 	{
 		$this->beforeSend = $beforeSend;
 
 		return $this;
 	}
 
-	public function withBeforeSendCheckIn(?callable $beforeSendCheckIn): self
+	public function withBeforeSendCheckIn(callable|null $beforeSendCheckIn): self
 	{
 		$this->beforeSendCheckIn = $beforeSendCheckIn;
 
 		return $this;
 	}
 
-	public function withBeforeSendMetric(?callable $beforeSendMetric): self
+	public function withBeforeSendMetric(callable|null $beforeSendMetric): self
 	{
 		$this->beforeSendMetric = $beforeSendMetric;
 
 		return $this;
 	}
 
-	public function withBeforeSendMetrics(?callable $beforeSendMetrics): self
+	public function withBeforeSendMetrics(callable|null $beforeSendMetrics): self
 	{
 		$this->beforeSendMetrics = $beforeSendMetrics;
 
 		return $this;
 	}
 
-	public function withBeforeSendLog(?callable $beforeSendLog): self
+	public function withBeforeSendLog(callable|null $beforeSendLog): self
 	{
 		$this->beforeSendLog = $beforeSendLog;
 
 		return $this;
 	}
 
-	public function withBeforeSendTransaction(?callable $beforeSendTransaction): self
+	public function withBeforeSendTransaction(callable|null $beforeSendTransaction): self
 	{
 		$this->beforeSendTransaction = $beforeSendTransaction;
 
 		return $this;
 	}
 
-	public function withCaptureSilencedErrors(?bool $captureSilencedErrors): self
+	public function withCaptureSilencedErrors(bool|null $captureSilencedErrors): self
 	{
 		$this->captureSilencedErrors = $captureSilencedErrors;
 
@@ -314,135 +276,126 @@ final class ConfigurationBuilder
 	/**
 	 * @param array<string, callable>|null $classSerializers
 	 */
-	public function withClassSerializers(?array $classSerializers): self
+	public function withClassSerializers(array|null $classSerializers): self
 	{
 		$this->classSerializers = $classSerializers;
 
 		return $this;
 	}
 
-	public function withContextLines(?int $contextLines): self
+	public function withContextLines(int|null $contextLines): self
 	{
 		$this->contextLines = $contextLines;
 
 		return $this;
 	}
 
-	public function withDefaultIntegrations(?bool $defaultIntegrations): self
+	public function withDefaultIntegrations(bool|null $defaultIntegrations): self
 	{
 		$this->defaultIntegrations = $defaultIntegrations;
 
 		return $this;
 	}
 
-	/**
-	 * @param string|bool|Dsn|null $dsn
-	 */
-	public function withDsn($dsn): self
+	public function withDsn(string|bool|Dsn|null $dsn): self
 	{
 		$this->dsn = $dsn;
 
 		return $this;
 	}
 
-	public function withEnableMetrics(?bool $enableMetrics): self
+	public function withEnableMetrics(bool|null $enableMetrics): self
 	{
 		$this->enableMetrics = $enableMetrics;
 
 		return $this;
 	}
 
-	public function withEnableLogs(?bool $enableLogs): self
+	public function withEnableLogs(bool|null $enableLogs): self
 	{
 		$this->enableLogs = $enableLogs;
 
 		return $this;
 	}
 
-	public function withEnableTracing(?bool $enableTracing): self
+	public function withEnableTracing(bool|null $enableTracing): self
 	{
 		$this->enableTracing = $enableTracing;
 
 		return $this;
 	}
 
-	public function withEnvironment(?string $environment): self
+	public function withEnvironment(string|null $environment): self
 	{
 		$this->environment = $environment;
 
 		return $this;
 	}
 
-	public function withErrorTypes(?int $errorTypes): self
+	public function withErrorTypes(int|null $errorTypes): self
 	{
 		$this->errorTypes = $errorTypes;
 
 		return $this;
 	}
 
-	public function withHttpClient(?HttpClientInterface $httpClient): self
+	public function withHttpClient(HttpClientInterface|null $httpClient): self
 	{
 		$this->httpClient = $httpClient;
 
 		return $this;
 	}
 
-	public function withHttpCompression(?bool $httpCompression): self
+	public function withHttpCompression(bool|null $httpCompression): self
 	{
 		$this->httpCompression = $httpCompression;
 
 		return $this;
 	}
 
-	/**
-	 * @param int|float|null $httpConnectTimeout
-	 */
-	public function withHttpConnectTimeout($httpConnectTimeout): self
+	public function withHttpConnectTimeout(int|float|null $httpConnectTimeout): self
 	{
 		$this->httpConnectTimeout = $httpConnectTimeout;
 
 		return $this;
 	}
 
-	public function withHttpProxy(?string $httpProxy): self
+	public function withHttpProxy(string|null $httpProxy): self
 	{
 		$this->httpProxy = $httpProxy;
 
 		return $this;
 	}
 
-	public function withHttpProxyAuthentication(?string $httpProxyAuthentication): self
+	public function withHttpProxyAuthentication(string|null $httpProxyAuthentication): self
 	{
 		$this->httpProxyAuthentication = $httpProxyAuthentication;
 
 		return $this;
 	}
 
-	public function withHttpSslNativeCa(?bool $httpSslNativeCa): self
+	public function withHttpSslNativeCa(bool|null $httpSslNativeCa): self
 	{
 		$this->httpSslNativeCa = $httpSslNativeCa;
 
 		return $this;
 	}
 
-	public function withHttpSslVerifyPeer(?bool $httpSslVerifyPeer): self
+	public function withHttpSslVerifyPeer(bool|null $httpSslVerifyPeer): self
 	{
 		$this->httpSslVerifyPeer = $httpSslVerifyPeer;
 
 		return $this;
 	}
 
-	/**
-	 * @param int|float|null $httpTimeout
-	 */
-	public function withHttpTimeout($httpTimeout): self
+	public function withHttpTimeout(int|float|null $httpTimeout): self
 	{
 		$this->httpTimeout = $httpTimeout;
 
 		return $this;
 	}
 
-	public function withHttpEnableCurlShareHandle(?bool $httpEnableCurlShareHandle): self
+	public function withHttpEnableCurlShareHandle(bool|null $httpEnableCurlShareHandle): self
 	{
 		$this->httpEnableCurlShareHandle = $httpEnableCurlShareHandle;
 
@@ -452,7 +405,7 @@ final class ConfigurationBuilder
 	/**
 	 * @param array<class-string>|null $ignoreExceptions
 	 */
-	public function withIgnoreExceptions(?array $ignoreExceptions): self
+	public function withIgnoreExceptions(array|null $ignoreExceptions): self
 	{
 		$this->ignoreExceptions = $ignoreExceptions;
 
@@ -462,7 +415,7 @@ final class ConfigurationBuilder
 	/**
 	 * @param array<string>|null $ignoreTransactions
 	 */
-	public function withIgnoreTransactions(?array $ignoreTransactions): self
+	public function withIgnoreTransactions(array|null $ignoreTransactions): self
 	{
 		$this->ignoreTransactions = $ignoreTransactions;
 
@@ -472,7 +425,7 @@ final class ConfigurationBuilder
 	/**
 	 * @param array<string>|null $inAppExclude
 	 */
-	public function withInAppExclude(?array $inAppExclude): self
+	public function withInAppExclude(array|null $inAppExclude): self
 	{
 		$this->inAppExclude = $inAppExclude;
 
@@ -482,7 +435,7 @@ final class ConfigurationBuilder
 	/**
 	 * @param array<string>|null $inAppInclude
 	 */
-	public function withInAppInclude(?array $inAppInclude): self
+	public function withInAppInclude(array|null $inAppInclude): self
 	{
 		$this->inAppInclude = $inAppInclude;
 
@@ -492,56 +445,56 @@ final class ConfigurationBuilder
 	/**
 	 * @param array<IntegrationInterface>|callable|null $integrations
 	 */
-	public function withIntegrations($integrations): self
+	public function withIntegrations(array|callable|null $integrations): self
 	{
 		$this->integrations = $integrations;
 
 		return $this;
 	}
 
-	public function withLogger(?LoggerInterface $logger): self
+	public function withLogger(LoggerInterface|null $logger): self
 	{
 		$this->logger = $logger;
 
 		return $this;
 	}
 
-	public function withLogFlushThreshold(?int $logFlushThreshold): self
+	public function withLogFlushThreshold(int|null $logFlushThreshold): self
 	{
 		$this->logFlushThreshold = $logFlushThreshold;
 
 		return $this;
 	}
 
-	public function withMetricFlushThreshold(?int $metricFlushThreshold): self
+	public function withMetricFlushThreshold(int|null $metricFlushThreshold): self
 	{
 		$this->metricFlushThreshold = $metricFlushThreshold;
 
 		return $this;
 	}
 
-	public function withMaxBreadcrumbs(?int $maxBreadcrumbs): self
+	public function withMaxBreadcrumbs(int|null $maxBreadcrumbs): self
 	{
 		$this->maxBreadcrumbs = $maxBreadcrumbs;
 
 		return $this;
 	}
 
-	public function withMaxRequestBodySize(?string $maxRequestBodySize): self
+	public function withMaxRequestBodySize(string|null $maxRequestBodySize): self
 	{
 		$this->maxRequestBodySize = $maxRequestBodySize;
 
 		return $this;
 	}
 
-	public function withMaxValueLength(?int $maxValueLength): self
+	public function withMaxValueLength(int|null $maxValueLength): self
 	{
 		$this->maxValueLength = $maxValueLength;
 
 		return $this;
 	}
 
-	public function withOrgId(?int $orgId): self
+	public function withOrgId(int|null $orgId): self
 	{
 		$this->orgId = $orgId;
 
@@ -551,79 +504,70 @@ final class ConfigurationBuilder
 	/**
 	 * @param array<string>|null $prefixes
 	 */
-	public function withPrefixes(?array $prefixes): self
+	public function withPrefixes(array|null $prefixes): self
 	{
 		$this->prefixes = $prefixes;
 
 		return $this;
 	}
 
-	/**
-	 * @param int|float|null $profilesSampleRate
-	 */
-	public function withProfilesSampleRate($profilesSampleRate): self
+	public function withProfilesSampleRate(int|float|null $profilesSampleRate): self
 	{
 		$this->profilesSampleRate = $profilesSampleRate;
 
 		return $this;
 	}
 
-	public function withRelease(?string $release): self
+	public function withRelease(string|null $release): self
 	{
 		$this->release = $release;
 
 		return $this;
 	}
 
-	/**
-	 * @param int|float|null $sampleRate
-	 */
-	public function withSampleRate($sampleRate): self
+	public function withSampleRate(int|float|null $sampleRate): self
 	{
 		$this->sampleRate = $sampleRate;
 
 		return $this;
 	}
 
-	public function withSendDefaultPii(?bool $sendDefaultPii): self
+	public function withSendDefaultPii(bool|null $sendDefaultPii): self
 	{
 		$this->sendDefaultPii = $sendDefaultPii;
 
 		return $this;
 	}
 
-	public function withServerName(?string $serverName): self
+	public function withServerName(string|null $serverName): self
 	{
 		$this->serverName = $serverName;
 
 		return $this;
 	}
 
-	/**
-	 * @param bool|string|null $spotlight
-	 */
-	public function withSpotlight($spotlight): self
+	public function withSpotlight(bool|string|null $spotlight): self
 	{
 		$this->spotlight = $spotlight;
 
 		return $this;
 	}
 
-	public function withSpotlightUrl(?string $spotlightUrl): self
+	public function withSpotlightUrl(string|null $spotlightUrl): self
 	{
 		$this->spotlightUrl = $spotlightUrl;
 
 		return $this;
 	}
 
-	public function withStrictTraceContinuation(?bool $strictTraceContinuation): self
+	public function withStrictTraceContinuation(bool|null $strictTraceContinuation): self
 	{
 		$this->strictTraceContinuation = $strictTraceContinuation;
 
 		return $this;
 	}
 
-	public function withStrictTracePropagation(?bool $strictTracePropagation): self
+	public function withStrictTracePropagation(bool|null $strictTracePropagation): self
 	{
 		$this->strictTracePropagation = $strictTracePropagation;
 
@@ -633,7 +577,7 @@ final class ConfigurationBuilder
 	/**
 	 * @param array<string>|null $tags
 	 */
-	public function withTags(?array $tags): self
+	public function withTags(array|null $tags): self
 	{
 		$this->tags = $tags;
 
@@ -643,31 +587,28 @@ final class ConfigurationBuilder
 	/**
 	 * @param array<string>|null $tracePropagationTargets
 	 */
-	public function withTracePropagationTargets(?array $tracePropagationTargets): self
+	public function withTracePropagationTargets(array|null $tracePropagationTargets): self
 	{
 		$this->tracePropagationTargets = $tracePropagationTargets;
 
 		return $this;
 	}
 
-	/**
-	 * @param int|float|null $tracesSampleRate
-	 */
-	public function withTracesSampleRate($tracesSampleRate): self
+	public function withTracesSampleRate(int|float|null $tracesSampleRate): self
 	{
 		$this->tracesSampleRate = $tracesSampleRate;
 
 		return $this;
 	}
 
-	public function withTracesSampler(?callable $tracesSampler): self
+	public function withTracesSampler(callable|null $tracesSampler): self
 	{
 		$this->tracesSampler = $tracesSampler;
 
 		return $this;
 	}
 
-	public function withTransport(?TransportInterface $transport): self
+	public function withTransport(TransportInterface|null $transport): self
 	{
 		$this->transport = $transport;
 
@@ -735,9 +676,7 @@ final class ConfigurationBuilder
 			'traces_sample_rate' => $this->tracesSampleRate,
 			'traces_sampler' => $this->tracesSampler,
 			'transport' => $this->transport,
-		], static function ($value): bool {
-			return $value !== null;
-		});
+		], static fn ($value): bool => $value !== null);
 	}
 
 }

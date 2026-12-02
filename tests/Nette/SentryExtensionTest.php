@@ -1,8 +1,8 @@
 <?php declare(strict_types=1);
 
-namespace eSportsCZ\Sentry\Tests\Nette;
+namespace MichalPospiech\Sentry\Tests\Nette;
 
-use eSportsCZ\Sentry\Nette\SentryExtension;
+use MichalPospiech\Sentry\Nette\SentryExtension;
 use Nette\Schema\Processor;
 use Nette\Schema\ValidationException;
 use Tester\Assert;
@@ -37,6 +37,15 @@ class SentryExtensionTest extends TestCase
 		Assert::same(['warning', 'error', 'exception', 'critical'], $config['captureLevels']);
 		Assert::true($config['applicationIntegration']);
 		Assert::false($config['performanceMonitoring']);
+		Assert::true($config['autowireLogger']);
+	}
+
+	public function testAutowireLoggerCanBeDisabled(): void
+	{
+		$schema = $this->extension->getConfigSchema();
+		$config = $this->processor->process($schema, ['autowireLogger' => false]);
+
+		Assert::false($config['autowireLogger']);
 	}
 
 	public function testSchemaReturnsArray(): void
@@ -159,6 +168,7 @@ class SentryExtensionTest extends TestCase
 			'options'              => ['max_breadcrumbs' => 50],
 			'captureMessages'      => true,
 			'captureLevels'        => ['error', 'critical'],
+			'autowireLogger'       => true,
 			'applicationIntegration' => true,
 			'securityIntegration'    => true,
 			'sessionIntegration'     => true,
