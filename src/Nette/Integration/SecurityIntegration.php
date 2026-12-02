@@ -1,6 +1,6 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Sentry\Nette\Integration;
+namespace MichalPospiech\Sentry\Nette\Integration;
 
 use Nette\Security\SimpleIdentity;
 use Nette\Security\User;
@@ -47,7 +47,7 @@ final readonly class SecurityIntegration
 								? ($identity->getData()['email'] ?? null)
 								: (method_exists(
 									$identity,
-									'getData'
+									'getData',
 								) ? ($identity->getData()['email'] ?? null) : null);
 
 							$userData['email'] = $email;

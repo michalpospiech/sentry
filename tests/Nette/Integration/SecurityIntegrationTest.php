@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace eSportsCZ\Sentry\Tests\Nette\Integration;
+namespace MichalPospiech\Sentry\Tests\Nette\Integration;
 
-use eSportsCZ\Sentry\Nette\Integration\SecurityIntegration;
+use MichalPospiech\Sentry\Nette\Integration\SecurityIntegration;
 use Nette\Security\IIdentity;
 use Nette\Security\SimpleIdentity;
 use Nette\Security\User;

@@ -1,6 +1,6 @@
 # Nette Integration
 
-> Requires PHP `^8.1` and `nette/di ^3.2`.
+> Requires PHP `^8.2` and `nette/di ^3.2`.
 
 The `SentryExtension` is a Nette DI compiler extension that wires `Bootstrap::init()` into the DI container lifecycle, registers the Tracy bridge, and optionally enables Application, Security, Session, and Performance Monitoring integrations.
 
@@ -9,7 +9,7 @@ The `SentryExtension` is a Nette DI compiler extension that wires `Bootstrap::in
 ## Installation
 
 ```sh
-composer require esportscz/sentry
+composer require michalpospiech/sentry
 ```
 
 The Nette integration depends on `nette/di` and `tracy/tracy`. Additional integrations require the following packages (install only what your project uses):
@@ -30,7 +30,7 @@ Register the extension in your `config.neon`:
 
 ```neon
 extensions:
-    sentry: eSportsCZ\Sentry\Nette\SentryExtension
+    sentry: MichalPospiech\Sentry\Nette\SentryExtension
 
 sentry:
     dsn: %env.SENTRY_DSN%
@@ -53,7 +53,7 @@ sentry:
     enabled: true                    # fallback: SENTRY_ENABLED (default: true)
     dsn: %env.SENTRY_DSN%            # fallback: SENTRY_DSN
     environment: production          # fallback: APP_ENV / SENTRY_ENVIRONMENT
-    release: null                    # fallback: APP_VERSION / BITBUCKET_COMMIT / GIT_COMMIT / CI_COMMIT_SHA
+    release: null                    # fallback: APP_VERSION / BITBUCKET_COMMIT / GIT_COMMIT / CI_COMMIT_SHA / GITHUB_SHA
     server_name: null                # fallback: HOSTNAME / SENTRY_SERVER_NAME
 
     # Identification tags (strongly recommended)

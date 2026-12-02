@@ -18,8 +18,9 @@
 | `SENTRY_SAMPLE_RATE`          | `1.0`        | Error event sampling rate (0.0–1.0)                                                                                   |
 | `SENTRY_TRACES_SAMPLE_RATE`   | -            | Performance monitoring sampling rate (0.0–1.0). Omit to disable tracing                                               |
 | `SENTRY_SEND_DEFAULT_PII`     | `false`      | Set to `true` to include PII (user email, IP, etc.) in events                                                         |
-| `APP_VERSION`                 | -            | Used for release auto-detection. Falls back to `SENTRY_RELEASE` → `BITBUCKET_COMMIT` → `GIT_COMMIT` → `CI_COMMIT_SHA` |
+| `APP_VERSION`                 | -            | Used for release auto-detection. Falls back to `SENTRY_RELEASE` → `BITBUCKET_COMMIT` → `GIT_COMMIT` → `CI_COMMIT_SHA` → `GITHUB_SHA` |
 | `BITBUCKET_COMMIT`            | -            | Git commit SHA. Used for release and `git.commit` tag when `APP_VERSION` is absent                                    |
+| `GITHUB_SHA`                  | -            | Git commit SHA set by GitHub Actions. Lowest-priority fallback for release and `git.commit` tag                       |
 | `SENTRY_HTTP_TIMEOUT`         | `5`          | Total HTTP request timeout in seconds                                                                                 |
 | `SENTRY_HTTP_CONNECT_TIMEOUT` | `2`          | TCP connection timeout in seconds                                                                                     |
 | `SENTRY_SERVER_NAME`          | -            | Server name override. Falls back to `HOSTNAME`                                                                        |
@@ -39,7 +40,7 @@ All keys are optional unless noted. Keys listed here can be passed as the `$conf
 | `enabled`              | bool      | `true`       | `SENTRY_ENABLED`                                                                   | Explicit on/off switch. `false` → safe no-op                                                                                                                                         |
 | `dsn`                  | string    | -            | `SENTRY_DSN`                                                                       | Sentry DSN override                                                                                                                                                                  |
 | `environment`          | string    | `production` | `APP_ENV` / `SENTRY_ENVIRONMENT`                                                   | Active environment name                                                                                                                                                              |
-| `release`              | string    | autodetect   | `APP_VERSION`, `SENTRY_RELEASE`, `BITBUCKET_COMMIT`, `GIT_COMMIT`, `CI_COMMIT_SHA` | Release identifier (commit SHA or version string)                                                                                                                                    |
+| `release`              | string    | autodetect   | `APP_VERSION`, `SENTRY_RELEASE`, `BITBUCKET_COMMIT`, `GIT_COMMIT`, `CI_COMMIT_SHA`, `GITHUB_SHA` | Release identifier (commit SHA or version string)                                                                                                                                    |
 | `server_name`          | string    | -            | `HOSTNAME` / `SENTRY_SERVER_NAME`                                                  | Server name attached to every event                                                                                                                                                  |
 | `log_url`              | bool      | `true`       | -                                                                                  | Whether to log the full request URL as a `url` tag                                                                                                                                   |
 | `trust_proxy_headers`  | bool      | `false`      | -                                                                                  | Read URL scheme/host from `X-Forwarded-Proto` / `X-Forwarded-Host`. Enable only behind a trusted reverse proxy                                                                       |
@@ -69,7 +70,7 @@ These tags are set on every event without any configuration:
 | `php.version`      | PHP version string                                                                                     |
 | `sapi`             | PHP SAPI name (`fpm-fcgi`, `cli`, …)                                                                   |
 | `php.memory_limit` | Value of `memory_limit` from `php.ini`                                                                 |
-| `git.commit`       | First non-empty value from `BITBUCKET_COMMIT` → `GIT_COMMIT` → `CI_COMMIT_SHA`. Omitted if none is set |
+| `git.commit`       | First non-empty value from `BITBUCKET_COMMIT` → `GIT_COMMIT` → `CI_COMMIT_SHA` → `GITHUB_SHA`. Omitted if none is set |
 | `url`              | Full request URL (scheme + host + path + query). Omitted in CLI                                        |
 
 ---
@@ -90,17 +91,23 @@ These tags are set via config keys and form the company-wide standard:
 
 ## Advanced SDK Options
 
-The `options` key merges directly into the underlying Sentry SDK init options. Use it to set options that are not exposed as first-class config keys:
+The `options` key merges directly into the underlying Sentry SDK init options. Use it when you want a typed way to build raw SDK options, especially for keys that are not exposed as first-class package config keys:
 
 ```php
+use MichalPospiech\Sentry\ConfigurationBuilder;
+
 Bootstrap::init([
     'service' => 'my-service',
-    'options' => [
-        'max_breadcrumbs' => 50,
-        'attach_stacktrace' => true,
-    ],
+    'options' => ConfigurationBuilder::create()
+        ->withMaxBreadcrumbs(50)
+        ->withAttachStacktrace(true)
+        ->build(),
 ]);
 ```
+
+`ConfigurationBuilder` is a typed helper for the installed `\Sentry\init()` option surface. It only builds raw Sentry SDK options for the `options` key.
+
+Do not use it for package-level keys like `service`, `project`, `stack`, `dsn`, `environment`, `release`, `server_name`, `async_flush`, `flush_timeout`, `context_provider`, `log_url`, `trust_proxy_headers`, or Nette-only keys such as `captureMessages`, `performanceMonitoring`, or `tracyPanel`.
 
 Only include keys supported by the `sentry/sentry` package. See the [full Sentry PHP options reference](https://docs.sentry.io/platforms/php/configuration/options/).
 

@@ -1,8 +1,10 @@
-# eSportsCZ Sentry
+# MichalPospiech Sentry
 
 Opinionated Sentry bootstrap for plain PHP apps, legacy codebases, CLI scripts, cron jobs, workers, and Nette Framework applications.
 
 If DSN is missing or Sentry is disabled, initialization becomes a safe no-op.
+
+> This package continues the development of `esportscz/sentry` (versions up to 2.2.0), which was originally created by the same author and published under the MIT license. Since 3.0.0 it is published as `michalpospiech/sentry` with the `MichalPospiech\Sentry` namespace. See [Upgrading from esportscz/sentry](#upgrading-from-esportsczsentry).
 
 ## What This Package Provides
 
@@ -18,7 +20,7 @@ If DSN is missing or Sentry is disabled, initialization becomes a safe no-op.
 ## Installation
 
 ```sh
-composer require esportscz/sentry
+composer require michalpospiech/sentry
 ```
 
 ## Quick Start
@@ -26,7 +28,7 @@ composer require esportscz/sentry
 ### Plain PHP
 
 ```php
-use eSportsCZ\Sentry\Bootstrap;
+use MichalPospiech\Sentry\Bootstrap;
 
 Bootstrap::init([
     'service' => 'my-service', // treat as required
@@ -39,7 +41,7 @@ Bootstrap::init([
 
 ```neon
 extensions:
-    sentry: eSportsCZ\Sentry\Nette\SentryExtension
+    sentry: MichalPospiech\Sentry\Nette\SentryExtension
 
 sentry:
     dsn: %env.SENTRY_DSN%
@@ -60,10 +62,12 @@ No PHP bootstrap changes needed - the extension handles initialization automatic
 
 ## Requirements
 
-- PHP `^7.2 || ^8.0` (tested up to PHP 8.4)
+- PHP `^8.2` (tested on PHP 8.2 and 8.4)
 - `sentry/sentry ^4.0`
 
-Nette integration requires PHP `^8.1` and `nette/di ^3.2`.
+Nette integration requires `nette/di ^3.2`.
+
+For PHP 7.2 - 8.1 use the 2.x line of `esportscz/sentry`.
 
 ## Versioning (SemVer)
 
@@ -72,6 +76,25 @@ Nette integration requires PHP `^8.1` and `nette/di ^3.2`.
 - **PATCH** - backward-compatible bug fixes
 
 See [CHANGELOG.md](CHANGELOG.md) for a full history of changes.
+
+## Upgrading from esportscz/sentry
+
+Version 3.0.0 changes the package name and the namespace and requires PHP 8.2+; configuration keys and behavior stay the same.
+
+1. Replace the package:
+
+   ```sh
+   composer remove esportscz/sentry
+   composer require michalpospiech/sentry
+   ```
+
+2. Replace the namespace `eSportsCZ\Sentry` with `MichalPospiech\Sentry` in your PHP code and neon configuration (e.g. `MichalPospiech\Sentry\Nette\SentryExtension`).
+
+3. If you used the PHP 7.2 compatible Nette integration (`eSportsCZ\Sentry\Nette72\...`), switch to `MichalPospiech\Sentry\Nette\...` - the classes and neon options are the same.
+
+## License
+
+MIT - see [LICENSE](LICENSE).
 
 ## Contributing
 

@@ -1,0 +1,100 @@
+# CI - michalpospiech/sentry
+#
+# Push to master / pull request:
+#   1. PHPStan + Tests (PHP 8.2 + 8.4), Coding Standard (PHP 8.2)
+#   2. Push to master only: version check + conditional release tag
+
+name: CI
+
+on:
+    push:
+        branches: [master]
+    pull_request:
+
+permissions:
+    contents: read
+
+jobs:
+    phpstan:
+        name: PHPStan (PHP ${{ matrix.php }})
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                php: ['8.2', '8.4']
+        steps:
+            - uses: actions/checkout@v4
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: ${{ matrix.php }}
+                  coverage: none
+            - run: composer install --no-interaction --prefer-dist --no-progress
+            - run: composer cache
+            - run: composer check:phpstan
+
+    phpcs:
+        name: Coding Standard
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.2'
+                  coverage: none
+            - run: composer install --no-interaction --prefer-dist --no-progress
+            - run: composer cache
+            - run: composer check:phpcs
+
+    tests:
+        name: Tests (PHP ${{ matrix.php }})
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                php: ['8.2', '8.4']
+        steps:
+            - uses: actions/checkout@v4
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: ${{ matrix.php }}
+                  coverage: none
+            - run: composer install --no-interaction --prefer-dist --no-progress
+            - run: composer cache
+            - run: composer check:tests
+
+    tag:
+        name: Tag release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        needs: [phpstan, phpcs, tests]
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+            - name: Create tag from composer.json version
+              run: |
+                  VERSION=$(php -r "echo json_decode(file_get_contents('composer.json'))->version;")
+                  if git rev-parse "refs/tags/${VERSION}" >/dev/null 2>&1; then
+                    echo "Tag ${VERSION} already exists - skipping."
+                    exit 0
+                  fi
+                  LATEST=$(git tag --sort=-version:refname | head -n1)
+                  if [ -n "$LATEST" ]; then
+                    echo "composer.json version: ${VERSION}"
+                    echo "Latest tag:           ${LATEST}"
+                    CMP=$(php -r "echo version_compare('$VERSION', '$LATEST');")
+                    if [ "$CMP" = "-1" ]; then
+                      echo "ERROR: composer.json version (${VERSION}) is lower than latest tag (${LATEST})."
+                      echo "This looks like an accidental version downgrade."
+                      exit 1
+                    fi
+                  else
+                    echo "No existing tags found."
+                  fi
+                  echo "Creating tag ${VERSION}"
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+                  git tag "${VERSION}"
+                  git push origin "${VERSION}"

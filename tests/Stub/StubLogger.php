@@ -1,6 +1,6 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Sentry\Tests\Stub;
+namespace MichalPospiech\Sentry\Tests\Stub;
 
 use Tracy\ILogger;
 

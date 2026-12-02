@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace eSportsCZ\Sentry\Tests\Nette\Integration;
+namespace MichalPospiech\Sentry\Tests\Nette\Integration;
 
-use eSportsCZ\Sentry\Nette\Integration\ApplicationIntegration;
+use MichalPospiech\Sentry\Nette\Integration\ApplicationIntegration;
 use Nette\Application\Application;
 use Nette\Application\Request;
 use Sentry\Breadcrumb;

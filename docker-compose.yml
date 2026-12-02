@@ -1,7 +1,7 @@
 services:
     server:
         build: .
-        container_name: esports-sentry
+        container_name: michalpospiech-sentry
         tty: true
         volumes:
             - ./:/srv

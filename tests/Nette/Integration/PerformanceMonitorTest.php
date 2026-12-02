@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace eSportsCZ\Sentry\Tests\Nette\Integration;
+namespace MichalPospiech\Sentry\Tests\Nette\Integration;
 
-use eSportsCZ\Sentry\Nette\Integration\PerformanceMonitor;
+use MichalPospiech\Sentry\Nette\Integration\PerformanceMonitor;
 use Nette\Application\Application;
 use Nette\Application\Request;
 use Nette\Http\IRequest;
