@@ -1,6 +1,6 @@
 {
 	"name": "michalpospiech/sentry",
-	"version": "3.0.0",
+	"version": "3.0.1",
 	"description": "Opinionated Sentry bootstrap for PHP 8.2+ apps, CLI scripts, workers and Nette - consistent tags, non-blocking async flush, env-based config, Tracy bridge with debug panel.",
 	"license": "MIT",
 	"type": "library",
