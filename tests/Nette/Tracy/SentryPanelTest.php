@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
 
-namespace eSportsCZ\Sentry\Tests\Nette\Tracy;
+namespace MichalPospiech\Sentry\Tests\Nette\Tracy;
 
-use eSportsCZ\Sentry\Bootstrap;
-use eSportsCZ\Sentry\Nette\Tracy\SentryPanel;
+use MichalPospiech\Sentry\Bootstrap;
+use MichalPospiech\Sentry\Nette\Tracy\SentryPanel;
 use ReflectionProperty;
 use Tester\Assert;
 use Tester\TestCase;

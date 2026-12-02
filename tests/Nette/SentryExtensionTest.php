@@ -1,8 +1,8 @@
 <?php declare(strict_types=1);
 
-namespace eSportsCZ\Sentry\Tests\Nette;
+namespace MichalPospiech\Sentry\Tests\Nette;
 
-use eSportsCZ\Sentry\Nette\SentryExtension;
+use MichalPospiech\Sentry\Nette\SentryExtension;
 use Nette\Schema\Processor;
 use Nette\Schema\ValidationException;
 use Tester\Assert;

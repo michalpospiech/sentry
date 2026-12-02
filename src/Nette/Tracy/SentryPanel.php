@@ -1,8 +1,8 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Sentry\Nette\Tracy;
+namespace MichalPospiech\Sentry\Nette\Tracy;
 
-use eSportsCZ\Sentry\Bootstrap;
+use MichalPospiech\Sentry\Bootstrap;
 use Nette\Utils\Html;
 use Sentry\SentrySdk;
 use Tracy\IBarPanel;
@@ -36,11 +36,11 @@ final class SentryPanel implements IBarPanel
 	/**
 	 * @param array<string, mixed> $config
 	 */
-	public function __construct(private readonly array $config,)
+	public function __construct(private readonly array $config)
 	{
 	}
 
-	public function getTab(): ?string
+	public function getTab(): string|null
 	{
 		$captureEnabled = $this->configBool('tracyCapturedEvents');
 		$count = $captureEnabled ? count(Bootstrap::getCapturedEvents()) : 0;
@@ -80,7 +80,7 @@ final class SentryPanel implements IBarPanel
 		return (string) $tab;
 	}
 
-	public function getPanel(): ?string
+	public function getPanel(): string|null
 	{
 		$panel = Html::el();
 		$panel->addHtml(Html::el('h1')->setText('Sentry'));
@@ -158,7 +158,7 @@ final class SentryPanel implements IBarPanel
 
 		if ($totalCount === 0) {
 			$section->addHtml(
-				Html::el('p')->addHtml(Html::el('em')->setText('No events captured during this request.'))
+				Html::el('p')->addHtml(Html::el('em')->setText('No events captured during this request.')),
 			);
 
 			return $section;
@@ -223,7 +223,7 @@ final class SentryPanel implements IBarPanel
 		return $row;
 	}
 
-	private function buildMaskedDsn(?string $dsn): Html
+	private function buildMaskedDsn(string|null $dsn): Html
 	{
 		if ($dsn === null || $dsn === '') {
 			return Html::el('em')->setText('not configured');
@@ -239,10 +239,7 @@ final class SentryPanel implements IBarPanel
 		return Html::el()->setText('***@' . $host . ($path ?? ''));
 	}
 
-	/**
-	 * @return mixed
-	 */
-	private function configValue(string $key)
+	private function configValue(string $key): mixed
 	{
 		$value = array_key_exists($key, $this->config) ? $this->config[$key] : null;
 
@@ -261,10 +258,7 @@ final class SentryPanel implements IBarPanel
 		return $tags[$key] ?? null;
 	}
 
-	/**
-	 * @return mixed
-	 */
-	private function resolveFromSdk(string $key)
+	private function resolveFromSdk(string $key): mixed
 	{
 		if (!Bootstrap::isInitialized()) {
 			return null;
@@ -302,10 +296,7 @@ final class SentryPanel implements IBarPanel
 		return ucfirst(str_replace('_', ' ', $field));
 	}
 
-	/**
-	 * @param mixed $value
-	 */
-	private function formatValue($value): string
+	private function formatValue(mixed $value): string
 	{
 		if ($value === null) {
 			return '-';
@@ -349,13 +340,13 @@ final class SentryPanel implements IBarPanel
 			return $footer;
 		}
 
-		$name = $data['name'] ?? 'esportscz/sentry';
+		$name = $data['name'] ?? 'michalpospiech/sentry';
 		$footer->addHtml(
 			Html::el('a')
 				->href('https://packagist.org/packages/' . $name)
 				->setAttribute('target', '_blank')
 				->style('color:#999')
-				->setText($name)
+				->setText($name),
 		);
 
 		$authors = $data['authors'] ?? [];
@@ -372,7 +363,7 @@ final class SentryPanel implements IBarPanel
 							->href($authorUrl)
 							->setAttribute('target', '_blank')
 							->style('color:#999')
-							->setText($authorName)
+							->setText($authorName),
 					);
 				} else {
 					$footer->addText($authorName);

@@ -1,10 +1,10 @@
 <?php declare(strict_types=1);
 
-namespace eSportsCZ\Sentry\Tests\Nette\Tracy;
+namespace MichalPospiech\Sentry\Tests\Nette\Tracy;
 
-use eSportsCZ\Sentry\Nette\Tracy\SentryLogger;
-use eSportsCZ\Sentry\Tests\Stub\RecordingHub;
-use eSportsCZ\Sentry\Tests\Stub\ThrowingHub;
+use MichalPospiech\Sentry\Nette\Tracy\SentryLogger;
+use MichalPospiech\Sentry\Tests\Stub\RecordingHub;
+use MichalPospiech\Sentry\Tests\Stub\ThrowingHub;
 use Sentry\Severity;
 use Sentry\SentrySdk;
 use Sentry\State\HubInterface;

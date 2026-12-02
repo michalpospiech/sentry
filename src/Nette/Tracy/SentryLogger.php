@@ -1,12 +1,11 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Sentry\Nette\Tracy;
+namespace MichalPospiech\Sentry\Nette\Tracy;
 
 use Sentry\SentrySdk;
 use Sentry\Severity;
 use Throwable;
 use Tracy\ILogger;
-use function get_class;
 use function in_array;
 use function microtime;
 
@@ -46,7 +45,7 @@ final class SentryLogger implements ILogger
 		};
 	}
 
-	public function log(mixed $value, string $level = ILogger::INFO): ?string
+	public function log(mixed $value, string $level = ILogger::INFO): string|null
 	{
 		if (!in_array($level, $this->captureLevels, true)) {
 			return null;
@@ -59,7 +58,7 @@ final class SentryLogger implements ILogger
 				$hub->captureException($value);
 				$this->capturedEvents[] = [
 					'type' => 'exception',
-					'value' => get_class($value) . ': ' . $value->getMessage(),
+					'value' => $value::class . ': ' . $value->getMessage(),
 					'level' => $level,
 					'time' => microtime(true),
 				];

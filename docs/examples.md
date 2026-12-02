@@ -9,7 +9,7 @@ Initialize Sentry as early as possible - ideally the very first thing in `public
 ```php
 <?php declare(strict_types=1);
 
-use eSportsCZ\Sentry\Bootstrap;
+use MichalPospiech\Sentry\Bootstrap;
 
 require __DIR__ . '/../vendor/autoload.php';
 
@@ -50,7 +50,7 @@ Short-lived processes can exit before the async shutdown handler fires. Always f
 ```php
 <?php declare(strict_types=1);
 
-use eSportsCZ\Sentry\Bootstrap;
+use MichalPospiech\Sentry\Bootstrap;
 
 require __DIR__ . '/../vendor/autoload.php';
 
@@ -88,8 +88,8 @@ Use `ConfigurationBuilder` when you want a typed way to build raw Sentry SDK opt
 ```php
 <?php declare(strict_types=1);
 
-use eSportsCZ\Sentry\Bootstrap;
-use eSportsCZ\Sentry\ConfigurationBuilder;
+use MichalPospiech\Sentry\Bootstrap;
+use MichalPospiech\Sentry\ConfigurationBuilder;
 
 require __DIR__ . '/../vendor/autoload.php';
 
@@ -118,7 +118,7 @@ With the DI extension, no PHP bootstrap code is needed. The extension calls `Boo
 
 ```neon
 extensions:
-    sentry: eSportsCZ\Sentry\Nette\SentryExtension
+    sentry: MichalPospiech\Sentry\Nette\SentryExtension
 
 sentry:
     # DSN (use env var reference - never hardcode)
@@ -167,7 +167,7 @@ Workers run continuously and process many jobs in a single PHP process. Initiali
 ```php
 <?php declare(strict_types=1);
 
-use eSportsCZ\Sentry\Bootstrap;
+use MichalPospiech\Sentry\Bootstrap;
 
 require __DIR__ . '/../vendor/autoload.php';
 

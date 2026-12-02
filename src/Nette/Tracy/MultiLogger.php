@@ -1,6 +1,6 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Sentry\Nette\Tracy;
+namespace MichalPospiech\Sentry\Nette\Tracy;
 
 use Throwable;
 use Tracy\ILogger;
@@ -17,7 +17,7 @@ final class MultiLogger implements ILogger
 		$this->loggers = array_values($loggers);
 	}
 
-	public function log(mixed $value, string $level = ILogger::INFO): ?string
+	public function log(mixed $value, string $level = ILogger::INFO): string|null
 	{
 		$result = null;
 		foreach ($this->loggers as $logger) {

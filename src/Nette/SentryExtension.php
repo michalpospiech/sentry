@@ -1,15 +1,15 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Sentry\Nette;
+namespace MichalPospiech\Sentry\Nette;
 
-use eSportsCZ\Sentry\Bootstrap;
-use eSportsCZ\Sentry\Nette\Integration\ApplicationIntegration;
-use eSportsCZ\Sentry\Nette\Integration\PerformanceMonitor;
-use eSportsCZ\Sentry\Nette\Integration\SecurityIntegration;
-use eSportsCZ\Sentry\Nette\Integration\SessionIntegration;
-use eSportsCZ\Sentry\Nette\Tracy\MultiLogger;
-use eSportsCZ\Sentry\Nette\Tracy\SentryLogger;
-use eSportsCZ\Sentry\Nette\Tracy\SentryPanel;
+use MichalPospiech\Sentry\Bootstrap;
+use MichalPospiech\Sentry\Nette\Integration\ApplicationIntegration;
+use MichalPospiech\Sentry\Nette\Integration\PerformanceMonitor;
+use MichalPospiech\Sentry\Nette\Integration\SecurityIntegration;
+use MichalPospiech\Sentry\Nette\Integration\SessionIntegration;
+use MichalPospiech\Sentry\Nette\Tracy\MultiLogger;
+use MichalPospiech\Sentry\Nette\Tracy\SentryLogger;
+use MichalPospiech\Sentry\Nette\Tracy\SentryPanel;
 use Nette\Application\Application;
 use Nette\DI\CompilerExtension;
 use Nette\DI\Definitions\Reference;
@@ -59,7 +59,7 @@ final class SentryExtension extends CompilerExtension
 			'options' => Expect::array()->default([]),
 			'captureMessages' => Expect::bool()->default(true),
 			'captureLevels' => Expect::listOf('string')->mergeDefaults(false)->default(
-				['warning', 'error', 'exception', 'critical']
+				['warning', 'error', 'exception', 'critical'],
 			),
 			'autowireLogger' => Expect::bool()->default(true),
 			'applicationIntegration' => Expect::bool()->default(true),
@@ -189,7 +189,7 @@ final class SentryExtension extends CompilerExtension
 				$appDef->addSetup('$onError[]', [[new Reference($this->prefix('performanceMonitor')), 'onError']]);
 				$appDef->addSetup(
 					'$onShutdown[]',
-					[[new Reference($this->prefix('performanceMonitor')), 'onShutdown']]
+					[[new Reference($this->prefix('performanceMonitor')), 'onShutdown']],
 				);
 			}
 		}
@@ -203,12 +203,12 @@ final class SentryExtension extends CompilerExtension
 		/** @var array<string, mixed> $config */
 		$config = array_filter(
 			(array) $this->getConfig(),
-			static fn ($v): bool => $v !== null
+			static fn ($v): bool => $v !== null,
 		);
 
 		$class->getMethod('initialize')->addBody(
 			Bootstrap::class . '::init(?);',
-			[$config]
+			[$config],
 		);
 
 		if (
@@ -217,7 +217,7 @@ final class SentryExtension extends CompilerExtension
 		) {
 			$class->getMethod('initialize')->addBody(
 				Debugger::class . '::setLogger($this->getService(?));',
-				[$this->prefix('multiLogger')]
+				[$this->prefix('multiLogger')],
 			);
 		}
 
@@ -227,7 +227,7 @@ final class SentryExtension extends CompilerExtension
 		) {
 			$class->getMethod('initialize')->addBody(
 				Debugger::class . '::getBar()->addPanel($this->getService(?));',
-				[$this->prefix('panel')]
+				[$this->prefix('panel')],
 			);
 		}
 	}

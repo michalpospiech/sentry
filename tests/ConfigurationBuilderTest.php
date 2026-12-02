@@ -1,9 +1,9 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Sentry\Tests;
+namespace MichalPospiech\Sentry\Tests;
 
-use eSportsCZ\Sentry\Config;
-use eSportsCZ\Sentry\ConfigurationBuilder;
+use MichalPospiech\Sentry\Config;
+use MichalPospiech\Sentry\ConfigurationBuilder;
 use ReflectionClass;
 use Sentry\Options;
 use Tester\Assert;

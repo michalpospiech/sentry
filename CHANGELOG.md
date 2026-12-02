@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - 2026-12-02
+
+### Changed
+- **Package renamed** from `esportscz/sentry` to `michalpospiech/sentry`. The project continues as a fork maintained by the original author; versions up to 2.2.0 were published as `esportscz/sentry`.
+- **Namespace renamed** from `eSportsCZ\Sentry` to `MichalPospiech\Sentry` (including the `Nette` sub-namespace). Configuration keys and behavior are unchanged. See "Upgrading from esportscz/sentry" in the README.
+- `LICENSE` keeps the original copyright notice and adds the notice of the new maintainer, as required by the MIT license.
+- **Minimum PHP version is now 8.2** (was 7.2). Projects on PHP 7.2 - 8.1 can stay on the 2.x line of `esportscz/sentry`.
+- Source code uses native PHP 8 types (typed properties, union and `mixed` types) and the PHP 8.2 coding standard ruleset.
+- Nette and Tracy packages moved from the `composer setup` script to `require-dev`; they remain in `suggest` for users.
+- CI moved from Bitbucket Pipelines to GitHub Actions (PHPStan and tests on PHP 8.2 and 8.4, coding standard, release tag created from the `composer.json` version).
+
+### Removed
+- PHP 7.2 compatible Nette integration (`Nette72` namespace, `src/Nette72/`) - use the `Nette` namespace instead; classes and neon options are identical.
+- `phpstan-72.neon` and the `check:phpstan:72` and `setup` Composer scripts.
+
+### Added
+- `ConfigurationBuilder` - typed fluent builder for raw Sentry SDK options passed via the `options` key.
+- `GITHUB_SHA` (set by GitHub Actions) is now recognized for release auto-detection and the `git.commit` tag, as the last fallback after `BITBUCKET_COMMIT` → `GIT_COMMIT` → `CI_COMMIT_SHA`.
+
 ## [2.2.0] - 2026-08-31
 
 ### Fixed
@@ -112,6 +131,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - `Bootstrap::setUser()`, `Bootstrap::tag()`, `Bootstrap::flush()` helper methods.
 - `BootstrapTest` and `ConfigTest`.
 
+[3.0.0]: https://github.com/michalpospiech/sentry/releases/tag/3.0.0
+[2.2.0]: https://bitbucket.org/esportscz/sentry/src/2.2.0
 [2.1.2]: https://bitbucket.org/esportscz/sentry/src/2.1.2
 [2.1.1]: https://bitbucket.org/esportscz/sentry/src/2.1.1
 [2.1.0]: https://bitbucket.org/esportscz/sentry/src/2.1.0

@@ -1,6 +1,6 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Sentry\Nette\Integration;
+namespace MichalPospiech\Sentry\Nette\Integration;
 
 use Nette\Application\Application;
 use Nette\Application\Request;
