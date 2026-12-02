@@ -81,6 +81,35 @@ exit($exitCode);
 
 ---
 
+## Plain PHP With ConfigurationBuilder
+
+Use `ConfigurationBuilder` when you want a typed way to build raw Sentry SDK options for the `options` key.
+
+```php
+<?php declare(strict_types=1);
+
+use eSportsCZ\Sentry\Bootstrap;
+use eSportsCZ\Sentry\ConfigurationBuilder;
+
+require __DIR__ . '/../vendor/autoload.php';
+
+Bootstrap::init([
+    'service' => 'my-service',
+    'project' => 'my-project',
+    'stack' => 'php',
+    'dsn' => $_ENV['SENTRY_DSN'] ?? null,
+    'options' => ConfigurationBuilder::create()
+        ->withMaxBreadcrumbs(50)
+        ->withAttachStacktrace(true)
+        ->withMaxRequestBodySize('always')
+        ->build(),
+]);
+```
+
+`ConfigurationBuilder` does not replace package-specific keys like `service`, `project`, `stack`, `dsn`, `environment`, `async_flush`, or `flush_timeout`; those still belong directly in the `Bootstrap::init()` array.
+
+---
+
 ## Nette Application
 
 With the DI extension, no PHP bootstrap code is needed. The extension calls `Bootstrap::init()` during container initialization.

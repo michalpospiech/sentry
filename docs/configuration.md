@@ -90,17 +90,23 @@ These tags are set via config keys and form the company-wide standard:
 
 ## Advanced SDK Options
 
-The `options` key merges directly into the underlying Sentry SDK init options. Use it to set options that are not exposed as first-class config keys:
+The `options` key merges directly into the underlying Sentry SDK init options. Use it when you want a typed way to build raw SDK options, especially for keys that are not exposed as first-class package config keys:
 
 ```php
+use eSportsCZ\Sentry\ConfigurationBuilder;
+
 Bootstrap::init([
     'service' => 'my-service',
-    'options' => [
-        'max_breadcrumbs' => 50,
-        'attach_stacktrace' => true,
-    ],
+    'options' => ConfigurationBuilder::create()
+        ->withMaxBreadcrumbs(50)
+        ->withAttachStacktrace(true)
+        ->build(),
 ]);
 ```
+
+`ConfigurationBuilder` is a typed helper for the installed `\Sentry\init()` option surface. It only builds raw Sentry SDK options for the `options` key.
+
+Do not use it for package-level keys like `service`, `project`, `stack`, `dsn`, `environment`, `release`, `server_name`, `async_flush`, `flush_timeout`, `context_provider`, `log_url`, `trust_proxy_headers`, or Nette-only keys such as `captureMessages`, `performanceMonitoring`, or `tracyPanel`.
 
 Only include keys supported by the `sentry/sentry` package. See the [full Sentry PHP options reference](https://docs.sentry.io/platforms/php/configuration/options/).
 
