@@ -35,8 +35,14 @@
 	"scripts": {
 		"cache": "rm -rf temp && mkdir -m 775 temp && touch temp/.gitkeep",
 		"check:phpstan": "vendor/bin/phpstan analyse -c phpstan.neon",
-		"check:phpcs": "vendor/bin/phpcs --standard=phpcs.xml src",
-		"check:phpcbf": "vendor/bin/phpcbf --standard=phpcs.xml src",
+		"check:phpcs": [
+			"mkdir -p -m 775 temp",
+			"vendor/bin/phpcs --standard=phpcs.xml src"
+		],
+		"check:phpcbf": [
+			"mkdir -p -m 775 temp",
+			"vendor/bin/phpcbf --standard=phpcs.xml src"
+		],
 		"check:tests": "vendor/bin/tester -s -C -o console --temp temp tests",
 		"check": [
 			"@check:phpcs",
