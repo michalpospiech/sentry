@@ -28,6 +28,8 @@ CI (GitHub Actions, `.github/workflows/ci.yml`, on push to master and on pull re
 - tests on PHP 8.2 with `--prefer-lowest` dependencies (`sentry/sentry` 4.19, `nette/tester` 2.4, ...), so raise a lower bound in `composer.json` when code or tests need a newer API (e.g. a new SDK option exposed by `ConfigurationBuilder`),
 - phpcs on PHP 8.4.
 
+`check:tests` passes `-C` (use the system php.ini): Tester 2.4, installed by the lowest-deps job, otherwise runs `php -n`, and on CI runners that drops shared extensions such as `mbstring` and `tokenizer` (the Docker image has them built in, so this cannot be reproduced locally).
+
 ## Releases
 
 The `version` field in `composer.json` drives releases: after all checks pass on a push to master, CI creates a git tag when it is higher than the latest `X.Y.Z` tag, skips when equal, and **fails when lower**. Right after the tag it publishes a GitHub Release titled with the version, whose notes are the matching `## [X.Y.Z]` section of `CHANGELOG.md` (generated notes when the section is missing). Packagist picks up the tag. A release = bump the `composer.json` version + move `[Unreleased]` in `CHANGELOG.md` to a new `## [X.Y.Z] - YYYY-MM-DD` section in the same commit. Tags have no `v` prefix.
