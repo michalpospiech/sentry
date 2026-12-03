@@ -125,8 +125,8 @@ final class Bootstrap
 				$scope->setTag('git.commit', $gitCommit);
 			}
 
-			$memoryLimit = ini_get('memory_limit');
-			if (is_string($memoryLimit) && strlen($memoryLimit) > 0) {
+			$memoryLimit = (string) ini_get('memory_limit');
+			if ($memoryLimit !== '') {
 				self::$tags['php.memory_limit'] = $memoryLimit;
 				$scope->setTag('php.memory_limit', $memoryLimit);
 			}

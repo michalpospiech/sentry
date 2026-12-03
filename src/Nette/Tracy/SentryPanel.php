@@ -40,7 +40,7 @@ final class SentryPanel implements IBarPanel
 	{
 	}
 
-	public function getTab(): string|null
+	public function getTab(): string
 	{
 		$captureEnabled = $this->configBool('tracyCapturedEvents');
 		$count = $captureEnabled ? count(Bootstrap::getCapturedEvents()) : 0;
@@ -80,7 +80,7 @@ final class SentryPanel implements IBarPanel
 		return (string) $tab;
 	}
 
-	public function getPanel(): string|null
+	public function getPanel(): string
 	{
 		$panel = Html::el();
 		$panel->addHtml(Html::el('h1')->setText('Sentry'));

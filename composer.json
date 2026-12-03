@@ -82,7 +82,7 @@
 		"nette/security": "^3.2",
 		"nette/tester": "^2.4",
 		"orisai/coding-standard": "^3.0",
-		"phpstan/phpstan": "^1.0",
+		"phpstan/phpstan": "^2.1",
 		"tracy/tracy": "^2.10"
 	}
 }
