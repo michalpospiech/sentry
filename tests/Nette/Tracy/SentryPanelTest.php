@@ -62,7 +62,6 @@ class SentryPanelTest extends TestCase
 		$panel = new SentryPanel($this->createConfig());
 
 		$tab = $panel->getTab();
-		Assert::type('string', $tab);
 		Assert::contains('Sentry', $tab);
 	}
 

@@ -130,9 +130,7 @@ class ConfigurationBuilderTest extends TestCase
 			->withStrictTracePropagation(false)
 			->build();
 
-		$options = new Options($config);
-
-		Assert::type(Options::class, $options);
+		Assert::noError(static fn () => new Options($config));
 	}
 
 	private static function clearEnv(): void

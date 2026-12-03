@@ -13,6 +13,7 @@ use Sentry\ClientBuilder;
 use Sentry\SentrySdk;
 use Sentry\State\Hub;
 use Sentry\Tracing\SpanStatus;
+use Sentry\Tracing\Transaction;
 use Tester\Assert;
 use Tester\TestCase;
 
@@ -106,7 +107,7 @@ class PerformanceMonitorTest extends TestCase
 				return null;
 			}
 
-			/** @return array<string, mixed> */
+			/** @return array<string, string> */
 			public function getCookies(): array
 			{
 				return [];
@@ -142,7 +143,7 @@ class PerformanceMonitorTest extends TestCase
 				return false;
 			}
 
-			public function getRemoteAddress(): ?string
+			public function getRemoteAddress(): string
 			{
 				return '127.0.0.1';
 			}
@@ -183,7 +184,7 @@ class PerformanceMonitorTest extends TestCase
 		$monitor->onRequest($app, $request);
 
 		$span = $this->hub->getSpan();
-		Assert::notNull($span);
+		Assert::type(Transaction::class, $span);
 		Assert::same('Homepage:detail', $span->getName());
 	}
 
@@ -196,7 +197,7 @@ class PerformanceMonitorTest extends TestCase
 		$monitor->onRequest($app, $request);
 
 		$span = $this->hub->getSpan();
-		Assert::notNull($span);
+		Assert::type(Transaction::class, $span);
 		Assert::same('http.server', $span->getOp());
 	}
 
@@ -210,7 +211,7 @@ class PerformanceMonitorTest extends TestCase
 		$monitor->onRequest($app, $request);
 
 		$span = $this->hub->getSpan();
-		Assert::notNull($span);
+		Assert::type(Transaction::class, $span);
 		Assert::same('Admin:Dashboard:default', $span->getName());
 	}
 
@@ -228,7 +229,7 @@ class PerformanceMonitorTest extends TestCase
 		$monitor->onRequest($app, $request);
 
 		$span = $this->hub->getSpan();
-		Assert::notNull($span);
+		Assert::type(Transaction::class, $span);
 		// Transaction is created (sentry-trace was read and passed to continueTrace)
 		Assert::same('Homepage:default', $span->getName());
 	}
@@ -241,9 +242,8 @@ class PerformanceMonitorTest extends TestCase
 
 		$monitor->onRequest($app, $request);
 
-		/** @var \Sentry\Tracing\Transaction $transaction */
 		$transaction = $this->hub->getSpan();
-		Assert::notNull($transaction);
+		Assert::type(Transaction::class, $transaction);
 
 		$monitor->onError($app, new RuntimeException('Test error'));
 
@@ -273,9 +273,8 @@ class PerformanceMonitorTest extends TestCase
 
 		$monitor->onRequest($app, $request);
 
-		/** @var \Sentry\Tracing\Transaction $transaction */
 		$transaction = $this->hub->getSpan();
-		Assert::notNull($transaction);
+		Assert::type(Transaction::class, $transaction);
 
 		$monitor->onShutdown($app, new RuntimeException('Shutdown error'));
 
@@ -291,8 +290,7 @@ class PerformanceMonitorTest extends TestCase
 		$app     = $this->makeApp();
 
 		// onShutdown without prior onRequest() must not throw
-		$monitor->onShutdown($app);
-		Assert::true(true);
+		Assert::noError(static fn () => $monitor->onShutdown($app));
 	}
 
 	public function testOnShutdownWithExceptionDoesNotOverrideExistingStatus(): void
@@ -354,7 +352,7 @@ class PerformanceMonitorTest extends TestCase
 				return null;
 			}
 
-			/** @return array<string, mixed> */
+			/** @return array<string, string> */
 			public function getCookies(): array
 			{
 				return [];
@@ -411,8 +409,7 @@ class PerformanceMonitorTest extends TestCase
 		$request = new Request('Homepage', 'GET', ['action' => 'default']);
 
 		// Must not throw - all exceptions swallowed
-		$monitor->onRequest($app, $request);
-		Assert::true(true);
+		Assert::noError(static fn () => $monitor->onRequest($app, $request));
 	}
 
 }

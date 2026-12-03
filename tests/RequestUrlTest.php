@@ -3,8 +3,11 @@ declare(strict_types=1);
 
 namespace MichalPospiech\Sentry\Tests;
 
+use Closure;
 use MichalPospiech\Sentry\Bootstrap;
 use ReflectionProperty;
+use Sentry\State\Hub;
+use Sentry\State\Scope;
 use Tester\Assert;
 use Tester\TestCase;
 
@@ -47,16 +50,10 @@ class RequestUrlTest extends TestCase
 		$hub = Bootstrap::init(array_merge(['async_flush' => false], $config));
 		Assert::notNull($hub);
 
-		$scope = Assert::with($hub, function () {
-			$scope = $this->getScope();
-			Assert::notNull($scope);
+		$scope = Closure::bind(fn (): Scope => $this->getScope(), $hub, Hub::class)();
+		$tags = Closure::bind(fn (): array => $this->tags, $scope, Scope::class)();
 
-			return $scope;
-		});
-
-		return Assert::with($scope, function () {
-			return $this->tags['url'] ?? null;
-		});
+		return $tags['url'] ?? null;
 	}
 
 	// ----- No URL cases -----

@@ -130,7 +130,7 @@ class SentryLoggerTest extends TestCase
 		Assert::same('exception', $events[0]['type']);
 		Assert::same('RuntimeException: test error', $events[0]['value']);
 		Assert::same(ILogger::EXCEPTION, $events[0]['level']);
-		Assert::true(isset($events[0]['time']));
+		Assert::true($events[0]['time'] > 0);
 	}
 
 	public function testCapturedEventsTrackingForMessage(): void

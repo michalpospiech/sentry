@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace MichalPospiech\Sentry\Tests\Nette\Integration;
 
+use Closure;
 use MichalPospiech\Sentry\Bootstrap;
 use MichalPospiech\Sentry\Nette\Integration\SessionIntegration;
 use Nette\Http\Session;
@@ -89,16 +90,13 @@ class SessionIntegrationTest extends TestCase
 		$integration = new SessionIntegration($session);
 
 		// Must not throw
-		$integration->enrich();
-		Assert::true(true);
+		Assert::noError(static fn () => $integration->enrich());
 	}
 
 	/** @return array<string, string> */
 	private function getScopeTags(): array
 	{
-		return Assert::with($this->scope, function (): array {
-			return $this->tags;
-		});
+		return Closure::bind(fn (): array => $this->tags, $this->scope, Scope::class)();
 	}
 
 	private function makeSession(bool $isStarted, string $sessionId): Session

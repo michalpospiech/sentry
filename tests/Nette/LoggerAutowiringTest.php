@@ -2,6 +2,7 @@
 
 namespace MichalPospiech\Sentry\Tests\Nette;
 
+use Closure;
 use MichalPospiech\Sentry\Nette\SentryExtension;
 use MichalPospiech\Sentry\Nette\Tracy\MultiLogger;
 use MichalPospiech\Sentry\Nette\Tracy\SentryLogger;
@@ -41,9 +42,7 @@ class LoggerAutowiringTest extends TestCase
 		$container = $this->compile([]);
 		$multiLogger = $container->getByType(ILogger::class);
 
-		$loggers = Assert::with($multiLogger, function (): array {
-			return $this->loggers;
-		});
+		$loggers = Closure::bind(fn (): array => $this->loggers, $multiLogger, MultiLogger::class)();
 
 		Assert::count(2, $loggers);
 		Assert::type(SentryLogger::class, $loggers[0]);

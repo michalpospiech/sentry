@@ -66,7 +66,7 @@ final class RecordingHub implements HubInterface
 
 	public function withScope(callable $callback): mixed
 	{
-		return null;
+		return $callback(new Scope());
 	}
 
 	public function configureScope(callable $callback): void

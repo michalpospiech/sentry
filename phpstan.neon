@@ -1,10 +1,15 @@
 includes:
+	- vendor/nette/phpstan-rules/extension.neon
 
 parameters:
 	level: 8
 	tmpDir: ./temp/phpstan
+	# Enabled by nette/phpstan-rules. The Sentry SDK declares its callback options as plain
+	# `callable`, so ConfigurationBuilder and Hub stubs cannot state a signature reliably.
+	checkMissingCallableSignature: false
 	fileExtensions:
 		- php
 		- phpt
 	paths:
 		- ./src
+		- ./tests

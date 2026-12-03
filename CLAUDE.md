@@ -14,7 +14,7 @@ composer cache        # recreates temp/ (required before tests/phpstan)
 
 composer check        # phpcs + phpstan + tests
 composer check:phpcs  # coding standard on src/ (composer check:phpcbf to autofix)
-composer check:phpstan  # level 8
+composer check:phpstan  # level 8, src/ + tests/
 composer check:tests    # Nette Tester over tests/
 
 # single test file
@@ -48,4 +48,5 @@ Nette integration lives in `src/Nette/` (`MichalPospiech\Sentry\Nette`), tests i
 
 - Coding standard: `orisai/coding-standard` (8.2 ruleset) via `phpcs.xml`: tabs, `declare(strict_types = 1);`, explicit `use function` / `use const` imports, native types (`string|null` instead of `?string`), trailing commas in multiline calls.
 - `SentryLogger::log()` / `MultiLogger::log()` must keep the `Tracy\ILogger::log()` signature.
+- PHPStan 2 (level 8) analyses `src/` and `tests/` with `nette/phpstan-rules`, which narrows types after `Tester\Assert` calls (`notNull()`, `type()`, ...); `checkMissingCallableSignature` is off because the SDK declares its callback options as plain `callable`. In tests, read private SDK state with `Closure::bind(fn () => $this->x, $object, Foo::class)()` (PHPStan understands it, unlike `Assert::with()`) and check "must not throw" with `Assert::noError()` instead of `Assert::true(true)`.
 - Tests use Nette Tester (`Tester\TestCase`, `Assert`), each file requires `tests/bootstrap.php` and ends with `(new XTest())->run();`. Hub/logger stubs live in `tests/Stub/`. Tests that touch env vars clear them first (see `ConfigTest::clearEnv()`).

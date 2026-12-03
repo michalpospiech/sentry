@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace MichalPospiech\Sentry\Tests\Nette\Integration;
 
+use Closure;
 use MichalPospiech\Sentry\Nette\Integration\ApplicationIntegration;
 use Nette\Application\Application;
 use Nette\Application\Request;
@@ -123,16 +124,13 @@ class ApplicationIntegrationTest extends TestCase
 		$request = new Request('Homepage', 'GET', ['action' => 'default']);
 
 		// Must not throw
-		$integration($app, $request);
-		Assert::true(true);
+		Assert::noError(static fn () => $integration($app, $request));
 	}
 
 	/** @return Breadcrumb[] */
 	private function getScopeBreadcrumbs(): array
 	{
-		return Assert::with($this->scope, function (): array {
-			return $this->breadcrumbs;
-		});
+		return Closure::bind(fn (): array => $this->breadcrumbs, $this->scope, Scope::class)();
 	}
 
 	private function makeApp(): Application

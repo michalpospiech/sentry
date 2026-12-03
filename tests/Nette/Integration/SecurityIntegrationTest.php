@@ -127,10 +127,11 @@ class SecurityIntegrationTest extends TestCase
 		$integration = new SecurityIntegration($user, false);
 
 		$integration->enrich();
-		Assert::same(0, $storage->getStateCalls);
+		$callsAfterEnrich = $storage->getStateCalls;
 
 		$this->runProcessors();
 		Assert::true($storage->getStateCalls > 0);
+		Assert::same(0, $callsAfterEnrich);
 	}
 
 	public function testErrorIsolation(): void
@@ -153,8 +154,7 @@ class SecurityIntegrationTest extends TestCase
 		$user = $this->makeUser(true, $identity);
 		$integration = new SecurityIntegration($user, false);
 
-		$integration->enrich();
-		Assert::true(true);
+		Assert::noError(static fn () => $integration->enrich());
 	}
 
 	private function runProcessors(): Event

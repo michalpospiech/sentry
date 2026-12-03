@@ -3,7 +3,10 @@ declare(strict_types=1);
 
 namespace MichalPospiech\Sentry\Tests;
 
+use Closure;
 use MichalPospiech\Sentry\Bootstrap;
+use Sentry\State\Hub;
+use Sentry\State\Scope;
 use Tester\Assert;
 use Tester\TestCase;
 
@@ -41,19 +44,13 @@ class BootstrapTest extends TestCase
 
 		Bootstrap::tag('request_id', 'rid-1');
 
-		$scope = Assert::with($hub, function () {
-			$scope = $this->getScope();
-			Assert::notNull($scope);
+		$scope = Closure::bind(fn (): Scope => $this->getScope(), $hub, Hub::class)();
+		$tags = Closure::bind(fn (): array => $this->tags, $scope, Scope::class)();
 
-			return $scope;
-		});
-
-		Assert::with($scope, function () {
-			Assert::same('svc', $this->tags['service'] ?? null);
-			Assert::same('proj', $this->tags['project'] ?? null);
-			Assert::same('php', $this->tags['stack'] ?? null);
-			Assert::same('rid-1', $this->tags['request_id'] ?? null);
-		});
+		Assert::same('svc', $tags['service'] ?? null);
+		Assert::same('proj', $tags['project'] ?? null);
+		Assert::same('php', $tags['stack'] ?? null);
+		Assert::same('rid-1', $tags['request_id'] ?? null);
 	}
 
 	private static function clearEnv(): void
