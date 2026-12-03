@@ -1,8 +1,15 @@
 # CI - michalpospiech/sentry
 #
-# Push to master / pull request:
-#   1. PHPStan + Tests (PHP 8.2 + 8.4), Coding Standard (PHP 8.2)
-#   2. Push to master only: version check + conditional release tag
+# Every push to master and every pull request:
+#   PHPStan + tests on every supported PHP version, tests with the lowest
+#   dependencies on the oldest one, coding standard on the latest one.
+#
+# Push to master, after all checks pass:
+#   Version check + conditional tag and GitHub Release from the composer.json "version" field:
+#     - version > latest tag  -> create and push tag, publish a GitHub Release
+#                                with the matching CHANGELOG.md section as notes
+#     - version == latest tag -> skip (normal dev commit)
+#     - version < latest tag  -> fail (protection against accidental downgrade)
 
 name: CI
 
@@ -15,57 +22,67 @@ permissions:
     contents: read
 
 jobs:
-    phpstan:
-        name: PHPStan (PHP ${{ matrix.php }})
+    tests:
+        name: PHPStan + Tests (PHP ${{ matrix.php }})
         runs-on: ubuntu-latest
         strategy:
             fail-fast: false
             matrix:
-                php: ['8.2', '8.4']
+                php: ['8.2', '8.3', '8.4']
         steps:
             - uses: actions/checkout@v4
+
             - uses: shivammathur/setup-php@v2
               with:
                   php-version: ${{ matrix.php }}
                   coverage: none
-            - run: composer install --no-interaction --prefer-dist --no-progress
+
+            - uses: ramsey/composer-install@v3
+
             - run: composer cache
+
             - run: composer check:phpstan
 
-    phpcs:
-        name: Coding Standard
+            - run: composer check:tests
+
+    tests-lowest:
+        name: Tests (PHP 8.2, lowest dependencies)
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v4
+
             - uses: shivammathur/setup-php@v2
               with:
                   php-version: '8.2'
                   coverage: none
-            - run: composer install --no-interaction --prefer-dist --no-progress
-            - run: composer cache
-            - run: composer check:phpcs
 
-    tests:
-        name: Tests (PHP ${{ matrix.php }})
-        runs-on: ubuntu-latest
-        strategy:
-            fail-fast: false
-            matrix:
-                php: ['8.2', '8.4']
-        steps:
-            - uses: actions/checkout@v4
-            - uses: shivammathur/setup-php@v2
+            - uses: ramsey/composer-install@v3
               with:
-                  php-version: ${{ matrix.php }}
-                  coverage: none
-            - run: composer install --no-interaction --prefer-dist --no-progress
+                  dependency-versions: lowest
+
             - run: composer cache
+
             - run: composer check:tests
 
-    tag:
-        name: Tag release
+    coding-standard:
+        name: Coding Standard
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.4'
+                  coverage: none
+
+            - uses: ramsey/composer-install@v3
+
+            - run: composer check:phpcs
+
+    release:
+        name: Tag and release
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-        needs: [phpstan, phpcs, tests]
+        needs: [tests, tests-lowest, coding-standard]
         runs-on: ubuntu-latest
         permissions:
             contents: write
@@ -73,28 +90,64 @@ jobs:
             - uses: actions/checkout@v4
               with:
                   fetch-depth: 0
-            - name: Create tag from composer.json version
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.4'
+                  coverage: none
+
+            - name: Create tag when composer.json version was bumped
+              id: tag
               run: |
                   VERSION=$(php -r "echo json_decode(file_get_contents('composer.json'))->version;")
-                  if git rev-parse "refs/tags/${VERSION}" >/dev/null 2>&1; then
-                    echo "Tag ${VERSION} already exists - skipping."
-                    exit 0
+                  # Only plain X.Y.Z tags take part in the comparison.
+                  LATEST=$(git tag --list | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1)
+
+                  if git rev-parse -q --verify "refs/tags/${VERSION}" >/dev/null; then
+                      echo "Tag ${VERSION} already exists - skipping tag creation."
+                      exit 0
                   fi
-                  LATEST=$(git tag --sort=-version:refname | head -n1)
-                  if [ -n "$LATEST" ]; then
-                    echo "composer.json version: ${VERSION}"
-                    echo "Latest tag:           ${LATEST}"
-                    CMP=$(php -r "echo version_compare('$VERSION', '$LATEST');")
-                    if [ "$CMP" = "-1" ]; then
-                      echo "ERROR: composer.json version (${VERSION}) is lower than latest tag (${LATEST})."
-                      echo "This looks like an accidental version downgrade."
-                      exit 1
-                    fi
+
+                  if [ -z "$LATEST" ]; then
+                      echo "No existing tags found. Creating first tag: ${VERSION}"
                   else
-                    echo "No existing tags found."
+                      echo "composer.json version: ${VERSION}"
+                      echo "Latest tag:            ${LATEST}"
+                      CMP=$(php -r "echo version_compare('$VERSION', '$LATEST');")
+                      if [ "$CMP" = "0" ]; then
+                          echo "Version unchanged - skipping tag creation."
+                          exit 0
+                      elif [ "$CMP" = "-1" ]; then
+                          echo "::error::composer.json version (${VERSION}) is lower than latest tag (${LATEST}). This looks like an accidental version downgrade."
+                          exit 1
+                      fi
+                      echo "Version bumped - creating tag."
                   fi
-                  echo "Creating tag ${VERSION}"
+
                   git config user.name "github-actions[bot]"
-                  git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
                   git tag "${VERSION}"
                   git push origin "${VERSION}"
+                  echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+            - name: Publish GitHub Release
+              if: steps.tag.outputs.version != ''
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  VERSION: ${{ steps.tag.outputs.version }}
+              run: |
+                  # Release notes = the "## [VERSION]" section of CHANGELOG.md (without its heading).
+                  awk -v v="$VERSION" '
+                      index($0, "## [" v "]") == 1 { found = 1; next }
+                      found && /^## \[/ { exit }
+                      found { print }
+                  ' CHANGELOG.md | sed -e '/./,$!d' > release-notes.md
+
+                  if [ ! -s release-notes.md ]; then
+                      echo "::warning::CHANGELOG.md has no section for ${VERSION} - using generated release notes."
+                      gh release create "$VERSION" --title "$VERSION" --verify-tag --generate-notes
+                  else
+                      printf '\n**Full changelog:** [CHANGELOG.md](%s/%s/blob/%s/CHANGELOG.md)\n' \
+                          "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$VERSION" >> release-notes.md
+                      gh release create "$VERSION" --title "$VERSION" --verify-tag --notes-file release-notes.md
+                  fi

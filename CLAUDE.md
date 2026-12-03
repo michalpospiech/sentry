@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-`michalpospiech/sentry` is a Composer library (not an app): an opinionated Sentry bootstrap for plain PHP, CLI/cron/workers and Nette. Requires PHP `^8.2` and `sentry/sentry ^4.0`; Nette/Tracy packages are optional (`suggest`). If DSN is missing or Sentry is disabled, everything must stay a safe no-op. User-facing docs live in `README.md` (hub) and `docs/*.md`; keep them and `CHANGELOG.md` (Keep a Changelog + SemVer) in sync with behavior changes.
+`michalpospiech/sentry` is a Composer library (not an app): an opinionated Sentry bootstrap for plain PHP, CLI/cron/workers and Nette. Requires PHP `^8.2` and `sentry/sentry ^4.19`; Nette/Tracy packages are optional (`suggest`). If DSN is missing or Sentry is disabled, everything must stay a safe no-op. User-facing docs live in `README.md` (hub) and `docs/*.md`; keep them and `CHANGELOG.md` (Keep a Changelog + SemVer) in sync with behavior changes.
 
 ## Commands
 
@@ -23,7 +23,14 @@ vendor/bin/tester -s -o console --temp temp tests/ConfigTest.php
 
 Nette/Tracy packages are in `require-dev` for development and in `suggest` for users; the code must keep working without them (guarded by `class_exists` / `interface_exists`). A `Dockerfile`/`docker-compose.yml` (PHP 8.2) exists for local development.
 
-CI (GitHub Actions, `.github/workflows/ci.yml`, on push to master and on pull requests) runs PHPStan and tests on PHP 8.2 and 8.4 and phpcs on 8.2. After checks pass on master, CI tags a release from the `version` field in `composer.json`, so a release means bumping that version (it must not be lower than the latest tag).
+CI (GitHub Actions, `.github/workflows/ci.yml`, on push to master and on pull requests; work is pushed straight to master, pull requests are not required) runs:
+- PHPStan + tests on PHP 8.2, 8.3 and 8.4 (8.5 is blocked by `orisai/coding-standard`, which allows at most 8.4),
+- tests on PHP 8.2 with `--prefer-lowest` dependencies (`sentry/sentry` 4.19, `nette/tester` 2.4, ...), so raise a lower bound in `composer.json` when code or tests need a newer API (e.g. a new SDK option exposed by `ConfigurationBuilder`),
+- phpcs on PHP 8.4.
+
+## Releases
+
+The `version` field in `composer.json` drives releases: after all checks pass on a push to master, CI creates a git tag when it is higher than the latest `X.Y.Z` tag, skips when equal, and **fails when lower**. Right after the tag it publishes a GitHub Release titled with the version, whose notes are the matching `## [X.Y.Z]` section of `CHANGELOG.md` (generated notes when the section is missing). Packagist picks up the tag. A release = bump the `composer.json` version + move `[Unreleased]` in `CHANGELOG.md` to a new `## [X.Y.Z] - YYYY-MM-DD` section in the same commit. Tags have no `v` prefix.
 
 ## Architecture
 

@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- **Minimum `sentry/sentry` version is now 4.19** (was 4.0). `ConfigurationBuilder` exposes options that older 4.x SDKs reject (`spotlight` since 4.1, `strict_trace_propagation` since 4.12, `before_send_metric` since 4.19); the tests now also run against the lowest allowed dependencies, which revealed this.
+- CI runs PHPStan and tests on PHP 8.2, 8.3 and 8.4, tests with the lowest allowed dependencies on PHP 8.2 and the coding standard on PHP 8.4. After a version bump on master it creates the release tag and publishes a GitHub Release with the matching changelog section.
+
 ## [3.0.1] - 2026-12-02
 
 ### Changed

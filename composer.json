@@ -66,7 +66,7 @@
 	"require": {
 		"php": "^8.2",
 		"ext-json": "*",
-		"sentry/sentry": "^4.0"
+		"sentry/sentry": "^4.19"
 	},
 	"require-dev": {
 		"nette/application": "^3.2",

@@ -62,8 +62,8 @@ No PHP bootstrap changes needed - the extension handles initialization automatic
 
 ## Requirements
 
-- PHP `^8.2` (tested on PHP 8.2 and 8.4)
-- `sentry/sentry ^4.0`
+- PHP `^8.2` (tested on PHP 8.2, 8.3 and 8.4)
+- `sentry/sentry ^4.19`
 
 Nette integration requires `nette/di ^3.2`.
 
