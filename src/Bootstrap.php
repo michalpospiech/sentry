@@ -8,23 +8,33 @@ use function array_key_exists;
 use function call_user_func;
 use function count;
 use function explode;
+use function fastcgi_finish_request;
 use function function_exists;
 use function getenv;
 use function ini_get;
 use function is_callable;
 use function is_string;
 use function register_shutdown_function;
+use function session_status;
+use function session_write_close;
+use function strcspn;
 use function strlen;
 use function strpos;
 use function strtolower;
+use function substr;
 use function trim;
 use const PHP_SAPI;
+use const PHP_SESSION_ACTIVE;
 use const PHP_VERSION;
 
 final class Bootstrap
 {
 
 	private static bool $initialized = false;
+
+	private static bool $shutdownHandlerRegistered = false;
+
+	private static bool $requestFinished = false;
 
 	/** @var list<array{type: string, value: string, level: string, time: float}> */
 	private static array $capturedEvents = [];
@@ -68,6 +78,18 @@ final class Bootstrap
 	{
 		if (self::$initialized) {
 			return Sentry\SentrySdk::getCurrentHub();
+		}
+
+		if (
+			array_key_exists('require_dsn', $config)
+			&& $config['require_dsn'] === true
+			&& Config::isEnabled($config)
+			&& Config::resolveDsn($config) === null
+		) {
+			throw new MissingDsnException(
+				'Sentry is enabled but no DSN is configured. Set the "dsn" option or the SENTRY_DSN '
+				. 'environment variable, or disable Sentry ("enabled: false" / SENTRY_ENABLED=0).',
+			);
 		}
 
 		$options = Config::buildOptions($config);
@@ -155,18 +177,53 @@ final class Bootstrap
 			}
 		});
 
-		if (!array_key_exists('async_flush', $config) || $config['async_flush'] === true) {
+		if (
+			array_key_exists('async_flush', $config)
+			&& $config['async_flush'] === true
+			&& !self::$shutdownHandlerRegistered
+		) {
 			$flushTimeout = array_key_exists('flush_timeout', $config) ? (int) $config['flush_timeout'] : 2;
 			register_shutdown_function(static function () use ($flushTimeout): void {
-				if (function_exists('fastcgi_finish_request')) {
-					fastcgi_finish_request();
-				}
-
-				self::flush($flushTimeout);
+				self::finishRequestAndFlush($flushTimeout);
 			});
+			self::$shutdownHandlerRegistered = true;
 		}
 
 		return Sentry\SentrySdk::getCurrentHub();
+	}
+
+	/**
+	 * Sends the response to the client and keeps the PHP process running (PHP-FPM only).
+	 *
+	 * The session is written and closed first: PHP would otherwise write it only after all shutdown
+	 * functions, so the client could send its next request before the session (login, CSRF token,
+	 * OAuth state) is saved. fastcgi_finish_request() is called at most once per request; call this
+	 * method instead of fastcgi_finish_request() so the async flush handler does not repeat it.
+	 * Works whether or not Sentry is initialized.
+	 */
+	public static function finishRequest(): void
+	{
+		if (session_status() === PHP_SESSION_ACTIVE) {
+			session_write_close();
+		}
+
+		if (self::$requestFinished) {
+			return;
+		}
+
+		self::$requestFinished = true;
+		if (function_exists('fastcgi_finish_request')) {
+			fastcgi_finish_request();
+		}
+	}
+
+	/**
+	 * Shutdown handler registered by `async_flush: true`.
+	 */
+	private static function finishRequestAndFlush(int $flushTimeout): void
+	{
+		self::finishRequest();
+		self::flush($flushTimeout);
 	}
 
 	/**
@@ -240,7 +297,10 @@ final class Bootstrap
 			$host = trim(explode(',', $host)[0]);
 		}
 
-		return $scheme . '://' . trim($host) . $uri;
+		// Tags are not redacted, so drop the query string (reset tokens, auth=...) and the fragment.
+		$path = substr($uri, 0, strcspn($uri, '?#'));
+
+		return $scheme . '://' . trim($host) . $path;
 	}
 
 	private static function resolveGitCommit(): string|null

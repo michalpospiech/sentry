@@ -5,6 +5,7 @@ namespace MichalPospiech\Sentry\Tests\Nette\Integration;
 
 use Closure;
 use MichalPospiech\Sentry\Nette\Integration\ApplicationIntegration;
+use MichalPospiech\Sentry\Tests\Stub\RecordingTransport;
 use Nette\Application\Application;
 use Nette\Application\Request;
 use Sentry\Breadcrumb;
@@ -99,6 +100,30 @@ class ApplicationIntegrationTest extends TestCase
 		Assert::true(array_key_exists('params', $data));
 		Assert::same('Admin:Dashboard', $data['presenter']);
 		Assert::same('list', $data['action']);
+	}
+
+	public function testSensitiveParamsAreRedactedInSentEvent(): void
+	{
+		$transport = RecordingTransport::install();
+
+		$integration = new ApplicationIntegration();
+		$request = new Request('Sign', 'GET', [
+			'action' => 'reset',
+			'token' => 'reset-token-123',
+			'id' => '42',
+			'filter' => ['password' => 'hunter2', 'q' => 'shoes'],
+		]);
+		$integration($this->makeApp(), $request);
+
+		\Sentry\captureMessage('boom');
+
+		$breadcrumbs = $transport->lastEvent()?->getBreadcrumbs() ?? [];
+		Assert::count(1, $breadcrumbs);
+
+		$params = $breadcrumbs[0]->getMetadata()['params'];
+		Assert::same('[Filtered]', $params['token']);
+		Assert::same('42', $params['id']);
+		Assert::same(['password' => '[Filtered]', 'q' => 'shoes'], $params['filter']);
 	}
 
 	public function testErrorIsolation(): void

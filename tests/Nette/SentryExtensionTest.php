@@ -40,6 +40,14 @@ class SentryExtensionTest extends TestCase
 		Assert::true($config['autowireLogger']);
 	}
 
+	public function testRequireDsnIsPassedThrough(): void
+	{
+		$schema = $this->extension->getConfigSchema();
+
+		Assert::null($this->processor->process($schema, [])['require_dsn']);
+		Assert::true($this->processor->process($schema, ['require_dsn' => true])['require_dsn']);
+	}
+
 	public function testAutowireLoggerCanBeDisabled(): void
 	{
 		$schema = $this->extension->getConfigSchema();
@@ -144,6 +152,7 @@ class SentryExtensionTest extends TestCase
 		$fullConfig = [
 			'enabled'              => true,
 			'dsn'                  => 'https://x@sentry.io/1',
+			'require_dsn'          => true,
 			'environment'          => 'production',
 			'release'              => 'v1.0.0',
 			'server_name'          => 'web-01',

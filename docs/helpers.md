@@ -17,6 +17,8 @@ Bootstrap::setUser([
 
 The array is passed directly to `Sentry\State\Scope::setUser()`. Standard keys recognized by Sentry: `id`, `email`, `username`, `ip_address`, `segment`.
 
+Use it wherever the user is known but no integration sets it - a CLI command acting for a user, or an API authenticated by a token in PSR-7 middleware. In Nette applications, `securityIntegration` already sets the `Nette\Security\User` for every request (see [Nette Integration](nette.md#security-integration)); when both are set and the Nette user is logged in, the integration's value is applied last, while the event is processed, and wins.
+
 > **PII note:** Only call this method when `send_default_pii` is enabled and you have the appropriate legal/security justification. Email addresses and other personal identifiers are PII under GDPR.
 
 ---
@@ -43,11 +45,25 @@ Bootstrap::flush(2); // wait up to 2 seconds
 ```
 
 **When to use:**
-- CLI scripts, cron jobs, and workers - short-lived processes may exit before the async flush fires
+- CLI scripts, cron jobs, and workers that use a buffering transport - the process may exit or keep running without ever flushing
 - After a `\Sentry\captureException()` call in a catch block when you want to guarantee delivery before re-throwing
-- Any context where `async_flush` is disabled
+
+With the default HTTP transport of SDK 4, events are sent while they are captured, so `flush()` returns immediately; calling it is harmless.
 
 The `$timeoutSeconds` argument defaults to `2`. Set a higher value if your Sentry/GlitchTip endpoint is slow.
+
+---
+
+## Bootstrap::finishRequest()
+
+Sends the response to the client and lets the PHP-FPM process continue (for example to finish slow work).
+
+```php
+Bootstrap::finishRequest();
+// the client has the response; the process continues
+```
+
+It writes and closes the session first - PHP would otherwise save it only at the very end, so the client's next request could read a stale session - and calls `fastcgi_finish_request()` at most once per request. Use it instead of calling `fastcgi_finish_request()` directly; the `async_flush` shutdown handler then does not repeat it. Outside PHP-FPM it only closes the session. It works whether or not Sentry is initialized.
 
 ---
 

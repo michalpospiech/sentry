@@ -3,6 +3,8 @@
 namespace MichalPospiech\Sentry;
 
 use Closure;
+use Sentry\Event;
+use Sentry\EventHint;
 use Throwable;
 use function array_key_exists;
 use function array_merge;
@@ -10,17 +12,14 @@ use function count;
 use function getenv;
 use function in_array;
 use function is_array;
+use function is_callable;
 use function is_float;
 use function is_int;
-use function is_object;
 use function is_string;
-use function method_exists;
 use function microtime;
-use function str_replace;
 use function strlen;
 use function strtolower;
 use function trim;
-use function ucwords;
 use const E_ALL;
 
 final class Config
@@ -32,12 +31,12 @@ final class Config
 	 */
 	public static function buildOptions(array $config = []): array
 	{
-		if (self::pick($config, 'enabled', self::envBool('SENTRY_ENABLED', true)) === false) {
+		if (!self::isEnabled($config)) {
 			return [];
 		}
 
-		$dsn = self::pick($config, 'dsn', self::env('SENTRY_DSN'));
-		if (!is_string($dsn) || strlen($dsn) === 0) {
+		$dsn = self::resolveDsn($config);
+		if ($dsn === null) {
 			return [];
 		}
 
@@ -109,9 +108,6 @@ final class Config
 				self::envInt('SENTRY_HTTP_CONNECT_TIMEOUT', 2),
 			),
 			'http_timeout' => (int) self::pick($config, 'http_timeout', self::envInt('SENTRY_HTTP_TIMEOUT', 5)),
-
-			// Hook to sanitize / drop events
-			'before_send' => self::buildBeforeSend($config),
 		];
 
 		// Optional: set "in_app_include" to your namespaces/paths for better grouping
@@ -124,109 +120,73 @@ final class Config
 		}
 
 		// Allow raw override of any option if needed
-		if (array_key_exists('options', $config) && is_array($config['options']) && count($config['options']) > 0) {
-			$options = array_merge($options, $config['options']);
+		$rawOptions = array_key_exists('options', $config) && is_array($config['options']) ? $config['options'] : [];
+		$options = array_merge($options, $rawOptions);
+
+		// The package's filtering (drop_environments, redaction) always runs first; a before_send /
+		// before_send_transaction from `options` is chained after it instead of replacing it.
+		// A non-callable value is left for the SDK to reject.
+		$filter = self::buildFilter($config, $environment);
+		$recordEvents = (bool) self::pick($config, 'tracyPanel', false)
+			&& (bool) self::pick($config, 'tracyCapturedEvents', true);
+
+		foreach (['before_send' => $recordEvents, 'before_send_transaction' => false] as $key => $record) {
+			$userCallback = $rawOptions[$key] ?? null;
+			if (array_key_exists($key, $rawOptions) && !is_callable($userCallback)) {
+				continue;
+			}
+
+			$options[$key] = self::chain($filter, is_callable($userCallback) ? $userCallback : null, $record);
 		}
 
 		return $options;
 	}
 
 	/**
+	 * Whether Sentry is switched on (`enabled`, falling back to SENTRY_ENABLED, default true).
+	 *
 	 * @param array<string, mixed> $config
 	 */
-	private static function buildBeforeSend(array $config): Closure
+	public static function isEnabled(array $config): bool
 	{
-		$redactKeys = (array) self::pick($config, 'redact_keys', [
-			'password',
-			'pass',
-			'passwd',
-			'secret',
-			'token',
-			'access_token',
-			'refresh_token',
-			'authorization',
-			'api_key',
-			'apiKey',
-		]);
+		return self::pick($config, 'enabled', self::envBool('SENTRY_ENABLED', true)) !== false;
+	}
 
-		$dropEnvironments = (array) self::pick($config, 'drop_environments', [
-			// e.g. 'dev' if you want to disable in dev even with DSN set
-		]);
+	/**
+	 * The configured DSN (`dsn`, falling back to SENTRY_DSN), or null when it is missing or blank.
+	 *
+	 * @param array<string, mixed> $config
+	 */
+	public static function resolveDsn(array $config): string|null
+	{
+		$dsn = self::pick($config, 'dsn', self::env('SENTRY_DSN'));
 
-		$recordEvents = (bool) self::pick($config, 'tracyPanel', false)
-			&& (bool) self::pick($config, 'tracyCapturedEvents', true);
+		return is_string($dsn) && trim($dsn) !== '' ? trim($dsn) : null;
+	}
 
-		return static function ($event) use ($redactKeys, $dropEnvironments, $config, $recordEvents) {
-			// Drop by environment
-			$env = self::pick($config, 'environment', self::env('APP_ENV', self::env('SENTRY_ENVIRONMENT', 'prod')));
-			if (in_array((string) $env, $dropEnvironments, true)) {
+	/**
+	 * Drops events in `drop_environments` and redacts sensitive data (see Redactor).
+	 *
+	 * @param array<string, mixed> $config
+	 * @return Closure(Event): (Event|null)
+	 */
+	private static function buildFilter(array $config, string $environment): Closure
+	{
+		$redactKeys = (array) self::pick($config, 'redact_keys', []);
+		$redactor = new Redactor($redactKeys === [] ? Redactor::DefaultKeys : $redactKeys);
+
+		$dropEnvironments = (array) self::pick($config, 'drop_environments', []);
+		$drop = in_array($environment, $dropEnvironments, true);
+
+		return static function (Event $event) use ($drop, $redactor): Event|null {
+			if ($drop) {
 				return null;
 			}
 
-			// Basic redaction in request data (best-effort; SDK structure can vary)
-			// We keep this defensive to work across versions.
 			try {
-				if (is_object($event) && method_exists($event, 'getRequest') && method_exists($event, 'setRequest')) {
-					$req = $event->getRequest();
-					if (is_object($req)) {
-						// Attempt to redact in data/query/cookies/headers if accessible
-						foreach (['data', 'query_string', 'cookies', 'headers'] as $prop) {
-							$getter = 'get' . self::studly($prop);
-							$setter = 'set' . self::studly($prop);
-							if (method_exists($req, $getter) && method_exists($req, $setter)) {
-								$val = $req->$getter();
-								$val = self::redactArray($val, $redactKeys);
-								$req->$setter($val);
-							}
-						}
-
-						$event->setRequest($req);
-					}
-				}
+				$redactor->redactEvent($event);
 			} catch (Throwable) {
-				// ignore
-			}
-
-			// Record event for Tracy panel
-			if ($recordEvents) {
-				try {
-					$message = '';
-					if (is_object($event) && method_exists($event, 'getMessage')) {
-						$message = (string) $event->getMessage();
-					}
-
-					if ($message === '' && is_object($event) && method_exists($event, 'getExceptions')) {
-						$exceptions = $event->getExceptions();
-						if (is_array($exceptions) && count($exceptions) > 0) {
-							$first = $exceptions[0];
-							$type = is_object($first) && method_exists($first, 'getType') ? $first->getType() : '';
-							$val = is_object($first) && method_exists($first, 'getValue') ? $first->getValue() : '';
-							$message = ($type !== '' && $val !== '') ? $type . ': ' . $val : $type . $val;
-						}
-					}
-
-					$level = 'error';
-					if (is_object($event) && method_exists($event, 'getLevel')) {
-						$eventLevel = $event->getLevel();
-						if ($eventLevel !== null) {
-							$level = (string) $eventLevel;
-						}
-					}
-
-					Bootstrap::recordEvent([
-						'type' => $message !== '' && is_object($event) && method_exists(
-							$event,
-							'getExceptions',
-						) && count(
-							$event->getExceptions(),
-						) > 0 ? 'exception' : 'message',
-						'value' => $message !== '' ? $message : 'unknown event',
-						'level' => $level,
-						'time' => microtime(true),
-					]);
-				} catch (Throwable) {
-					// Never block event sending
-				}
+				// Never block event sending
 			}
 
 			return $event;
@@ -234,33 +194,54 @@ final class Config
 	}
 
 	/**
-	 * @param array<string> $keys
+	 * @param Closure(Event): (Event|null) $filter
+	 * @return Closure(Event, EventHint|null=): (Event|null)
 	 */
-	private static function redactArray(mixed $value, array $keys): mixed
+	private static function chain(Closure $filter, callable|null $userCallback, bool $recordEvents): Closure
 	{
-		if (!is_array($value)) {
-			return $value;
-		}
-
-		$lowerKeys = [];
-		foreach ($keys as $k) {
-			$lowerKeys[strtolower($k)] = true;
-		}
-
-		foreach ($value as $k => $v) {
-			$lk = strtolower((string) $k);
-			if (isset($lowerKeys[$lk])) {
-				$value[$k] = '[Filtered]';
-
-				continue;
+		return static function (Event $event, EventHint|null $hint = null) use ($filter, $userCallback, $recordEvents): Event|null {
+			$event = $filter($event);
+			if ($event === null) {
+				return null;
 			}
 
-			if (is_array($v)) {
-				$value[$k] = self::redactArray($v, $keys);
+			if ($userCallback !== null) {
+				$event = $userCallback($event, $hint);
+				if (!$event instanceof Event) {
+					return null;
+				}
 			}
-		}
 
-		return $value;
+			// Recorded last, so the Tracy panel lists only events that are really sent.
+			if ($recordEvents) {
+				self::recordEvent($event);
+			}
+
+			return $event;
+		};
+	}
+
+	private static function recordEvent(Event $event): void
+	{
+		try {
+			$exceptions = $event->getExceptions();
+			$message = (string) $event->getMessage();
+
+			if ($message === '' && count($exceptions) > 0) {
+				$type = $exceptions[0]->getType();
+				$value = $exceptions[0]->getValue();
+				$message = $type !== '' && $value !== '' ? $type . ': ' . $value : $type . $value;
+			}
+
+			Bootstrap::recordEvent([
+				'type' => $message !== '' && count($exceptions) > 0 ? 'exception' : 'message',
+				'value' => $message !== '' ? $message : 'unknown event',
+				'level' => (string) ($event->getLevel() ?? 'error'),
+				'time' => microtime(true),
+			]);
+		} catch (Throwable) {
+			// Never block event sending
+		}
 	}
 
 	/**
@@ -299,14 +280,6 @@ final class Config
 		}
 
 		return (float) $v;
-	}
-
-	private static function studly(string $s): string
-	{
-		$s = str_replace('_', ' ', $s);
-		$s = ucwords($s);
-
-		return str_replace(' ', '', $s);
 	}
 
 	/**

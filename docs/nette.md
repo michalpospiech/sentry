@@ -52,6 +52,7 @@ sentry:
     # Core
     enabled: true                    # fallback: SENTRY_ENABLED (default: true)
     dsn: %env.SENTRY_DSN%            # fallback: SENTRY_DSN
+    require_dsn: false               # true: throw when enabled without a DSN
     environment: production          # fallback: APP_ENV / SENTRY_ENVIRONMENT
     release: null                    # fallback: APP_VERSION / BITBUCKET_COMMIT / GIT_COMMIT / CI_COMMIT_SHA / GITHUB_SHA
     server_name: null                # fallback: HOSTNAME / SENTRY_SERVER_NAME
@@ -71,7 +72,7 @@ sentry:
     # Transport
     http_connect_timeout: 2          # fallback: SENTRY_HTTP_CONNECT_TIMEOUT
     http_timeout: 5                  # fallback: SENTRY_HTTP_TIMEOUT
-    async_flush: true
+    async_flush: false               # only useful with a buffering transport
     flush_timeout: 2
 
     # Filtering
@@ -258,7 +259,7 @@ sentry:
 **Requires:** `nette/application`
 **Default:** enabled when `nette/application` is installed
 
-`ApplicationIntegration` hooks into `Application::$onRequest` and adds a Sentry breadcrumb for each incoming request. The breadcrumb records the presenter name, action, and all request parameters.
+`ApplicationIntegration` hooks into `Application::$onRequest` and adds a Sentry breadcrumb for each incoming request. The breadcrumb records the presenter name, action, and all request parameters. Parameters matching `redact_keys` (for example a `token` in a password reset link) are sent as `[Filtered]` - see [Redaction](configuration.md#redaction).
 
 Example breadcrumb data:
 ```
@@ -283,7 +284,9 @@ sentry:
 **Requires:** `nette/security`
 **Default:** enabled when `nette/security` is installed
 
-`SecurityIntegration` hooks into `Application::$onRequest` and sets the Sentry user context when a user is authenticated. The user `id` is always set. Email and roles are included only when `send_default_pii: true`.
+`SecurityIntegration` sets the Sentry user context when a user is authenticated. The user `id` is always set. Email and roles are included only when `send_default_pii: true`.
+
+The integration registers an event processor while the container initializes (right after `Bootstrap::init()`), so it covers every request - including requests that never reach `Nette\Application\Application`, such as an API served by PSR-7 middleware. Creating the `Nette\Security\User` service at that point does not read anything: the login state and identity are read only when an event is being processed, so a user who logs in during the request is reported correctly.
 
 User context fields set:
 
@@ -317,7 +320,11 @@ sentry:
 **Requires:** `nette/http`
 **Default:** enabled when `nette/http` is installed
 
-`SessionIntegration` hooks into `Application::$onRequest` and tags every Sentry event with `session_id` when a session is active. This makes it easy to correlate Sentry errors with specific user sessions.
+`SessionIntegration` tags every Sentry event with `session_id` when a session is active, so errors from one session can be correlated.
+
+The tag holds a hash of the session ID - the first 16 hex characters of its SHA-256 - never the ID itself: the raw ID in an error report would let anyone who can read it take over the session. To find the events of a session you know the ID of, search for `session_id:` followed by `MichalPospiech\Sentry\Nette\Integration\SessionIntegration::hashId($id)`.
+
+Like the security integration, it is registered while the container initializes and checks the session only when an event is being processed, so it works outside `Nette\Application\Application` too.
 
 To disable:
 
@@ -325,6 +332,21 @@ To disable:
 sentry:
     dsn: %env.SENTRY_DSN%
     sessionIntegration: false
+```
+
+---
+
+## Requests Outside Nette Application
+
+The security and session integrations work in every request handled by the container. `ApplicationIntegration` and `PerformanceMonitor` describe presenter requests, so they stay bound to `Application::$onRequest`.
+
+For other context in requests that do not go through `Nette\Application\Application` - for example an API authenticated by a token rather than `Nette\Security\User` - use the static helpers from your middleware (see [Helper Methods](helpers.md)):
+
+```php
+use MichalPospiech\Sentry\Bootstrap;
+
+Bootstrap::setUser(['id' => (string) $apiClient->getId()]);
+Bootstrap::tag('api_client', $apiClient->getName());
 ```
 
 ---

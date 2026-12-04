@@ -8,6 +8,7 @@ use MichalPospiech\Sentry\Bootstrap;
 use MichalPospiech\Sentry\Nette\Integration\SessionIntegration;
 use Nette\Http\Session;
 use ReflectionProperty;
+use Sentry\Event;
 use Sentry\SentrySdk;
 use Sentry\State\Hub;
 use Sentry\State\Scope;
@@ -46,16 +47,17 @@ class SessionIntegrationTest extends TestCase
 		$ref->setValue(null, false);
 	}
 
-	public function testStartedSessionSetsTag(): void
+	public function testStartedSessionSetsHashedTag(): void
 	{
 		$session = $this->makeSession(true, 'sess-abc-123');
 		$integration = new SessionIntegration($session);
 
 		$integration->enrich();
 
-		$tags = $this->getScopeTags();
-		Assert::true(array_key_exists('session_id', $tags));
-		Assert::same('sess-abc-123', $tags['session_id']);
+		$tags = $this->processEvent()->getTags();
+		// The raw ID would let anyone who can read the event take over the session.
+		Assert::same(substr(hash('sha256', 'sess-abc-123'), 0, 16), $tags['session_id'] ?? null);
+		Assert::notContains('sess-abc-123', implode(' ', $tags));
 	}
 
 	public function testNotStartedSessionSkipped(): void
@@ -65,13 +67,38 @@ class SessionIntegrationTest extends TestCase
 
 		$integration->enrich();
 
-		$tags = $this->getScopeTags();
-		Assert::false(array_key_exists('session_id', $tags));
+		Assert::false(array_key_exists('session_id', $this->processEvent()->getTags()));
+	}
+
+	public function testSessionIsReadWhenTheEventIsCreated(): void
+	{
+		// Registered at container initialization, before any request handling starts the session.
+		$started = false;
+		$session = $this->makeSession(static function () use (&$started): bool {
+			return $started;
+		}, 'sess-late-1');
+		$integration = new SessionIntegration($session);
+		$integration->enrich();
+
+		$started = true;
+
+		Assert::same(substr(hash('sha256', 'sess-late-1'), 0, 16), $this->processEvent()->getTags()['session_id'] ?? null);
+	}
+
+	public function testEnrichRegistersTheProcessorOnce(): void
+	{
+		$session = $this->makeSession(true, 'sess-once');
+		$integration = new SessionIntegration($session);
+
+		$integration->enrich();
+		$integration->enrich();
+
+		Assert::count(1, Closure::bind(fn (): array => $this->eventProcessors, $this->scope, Scope::class)());
 	}
 
 	public function testErrorIsolation(): void
 	{
-		// Hub whose configureScope throws - Bootstrap::tag() must swallow it
+		// Hub whose configureScope throws - enrich() must swallow it
 		$throwingHub = new class extends Hub {
 			public function __construct()
 			{
@@ -93,27 +120,33 @@ class SessionIntegrationTest extends TestCase
 		Assert::noError(static fn () => $integration->enrich());
 	}
 
-	/** @return array<string, string> */
-	private function getScopeTags(): array
+	private function processEvent(): Event
 	{
-		return Closure::bind(fn (): array => $this->tags, $this->scope, Scope::class)();
+		$event = $this->scope->applyToEvent(Event::createEvent());
+		Assert::notNull($event);
+
+		return $event;
 	}
 
-	private function makeSession(bool $isStarted, string $sessionId): Session
+	/**
+	 * @param bool|Closure(): bool $isStarted
+	 */
+	private function makeSession(bool|Closure $isStarted, string $sessionId): Session
 	{
 		return new class ($isStarted, $sessionId) extends Session {
-			private bool $_started;
+			/** @var Closure(): bool */
+			private Closure $started;
 			private string $_id;
 
-			public function __construct(bool $isStarted, string $sessionId)
+			public function __construct(bool|Closure $isStarted, string $sessionId)
 			{
-				$this->_started = $isStarted;
+				$this->started = $isStarted instanceof Closure ? $isStarted : static fn (): bool => $isStarted;
 				$this->_id = $sessionId;
 			}
 
 			public function isStarted(): bool
 			{
-				return $this->_started;
+				return ($this->started)();
 			}
 
 			public function getId(): string

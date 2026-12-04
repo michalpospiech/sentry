@@ -113,13 +113,32 @@ class RequestUrlTest extends TestCase
 
 	// ----- Query string -----
 
-	public function testQueryStringIncluded(): void
+	public function testQueryStringStripped(): void
 	{
 		$_SERVER['REQUEST_URI'] = '/search?q=foo&page=2';
 		$_SERVER['HTTP_HOST'] = 'example.com';
 		unset($_SERVER['HTTPS']);
 
-		Assert::same('http://example.com/search?q=foo&page=2', $this->getUrlTag());
+		// Tags are not redacted, so the query string (reset tokens, auth=...) must not reach them.
+		Assert::same('http://example.com/search', $this->getUrlTag());
+	}
+
+	public function testQueryStringWithTokenAndFragmentStripped(): void
+	{
+		$_SERVER['REQUEST_URI'] = '/password/reset?token=secret-123#form';
+		$_SERVER['HTTP_HOST'] = 'example.com';
+		unset($_SERVER['HTTPS']);
+
+		Assert::same('http://example.com/password/reset', $this->getUrlTag());
+	}
+
+	public function testUriWithoutPathKeepsOnlyHost(): void
+	{
+		$_SERVER['REQUEST_URI'] = '?token=secret-123';
+		$_SERVER['HTTP_HOST'] = 'example.com';
+		unset($_SERVER['HTTPS']);
+
+		Assert::same('http://example.com', $this->getUrlTag());
 	}
 
 	// ----- Host fallback -----

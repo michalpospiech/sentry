@@ -45,7 +45,7 @@ If `SENTRY_DSN` is missing or `SENTRY_ENABLED=0`, `init()` returns `null` and do
 
 ## CLI / Cron Job
 
-Short-lived processes can exit before the async shutdown handler fires. Always flush explicitly.
+Flush explicitly at the end. With the default HTTP transport events are already sent when captured, but a buffering transport would otherwise lose them when the process exits.
 
 ```php
 <?php declare(strict_types=1);
@@ -147,7 +147,7 @@ sentry:
     # Integrations (all enabled by default when packages are installed)
     applicationIntegration: true   # breadcrumbs per request
     securityIntegration: true      # user id/email/roles on events
-    sessionIntegration: true       # session_id tag on events
+    sessionIntegration: true       # session_id tag (hashed session ID) on events
 
     # Optional: performance monitoring
     # traces_sample_rate: 0.1
@@ -174,7 +174,7 @@ require __DIR__ . '/../vendor/autoload.php';
 Bootstrap::init([
     'service'     => 'my-service',
     'stack'       => 'worker',
-    'async_flush' => false, // disable async flush - we flush manually in the loop
+    'async_flush' => false, // the default; stated here because we flush manually in the loop
 ]);
 
 // Signal handler for graceful shutdown
@@ -207,4 +207,4 @@ while ($running) {
 Bootstrap::flush(5);
 ```
 
-> **Note:** `async_flush: false` prevents the shutdown handler from conflicting with your manual flush loop. Adjust `flush_timeout` based on how latency-sensitive your worker is.
+> **Note:** Keep `async_flush` off in workers: there is no response to finish, and the manual flush in the loop already delivers buffered events. With the default HTTP transport events are sent as they are captured, so the flush only matters for buffering transports.

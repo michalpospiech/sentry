@@ -35,6 +35,7 @@ final class SentryExtension extends CompilerExtension
 		return Expect::structure([
 			'enabled' => Expect::bool()->nullable()->default(null),
 			'dsn' => Expect::string()->nullable()->default(null),
+			'require_dsn' => Expect::bool()->nullable()->default(null),
 			'environment' => Expect::string()->nullable()->default(null),
 			'release' => Expect::string()->nullable()->default(null),
 			'server_name' => Expect::string()->nullable()->default(null),
@@ -172,18 +173,6 @@ final class SentryExtension extends CompilerExtension
 				$appDef->addSetup('$onRequest[]', [new Reference($this->prefix('applicationIntegration'))]);
 			}
 
-			if ($builder->hasDefinition($this->prefix('securityIntegration'))) {
-				$appDef->addSetup('$onRequest[]', [
-					[new Reference($this->prefix('securityIntegration')), 'enrich'],
-				]);
-			}
-
-			if ($builder->hasDefinition($this->prefix('sessionIntegration'))) {
-				$appDef->addSetup('$onRequest[]', [
-					[new Reference($this->prefix('sessionIntegration')), 'enrich'],
-				]);
-			}
-
 			if ($builder->hasDefinition($this->prefix('performanceMonitor'))) {
 				$appDef->addSetup('$onRequest[]', [[new Reference($this->prefix('performanceMonitor')), 'onRequest']]);
 				$appDef->addSetup('$onError[]', [[new Reference($this->prefix('performanceMonitor')), 'onError']]);
@@ -210,6 +199,19 @@ final class SentryExtension extends CompilerExtension
 			Bootstrap::class . '::init(?);',
 			[$config],
 		);
+
+		// The user and session context is registered right after init(), not in
+		// Application::$onRequest, so requests that never reach Nette\Application\Application
+		// (an API served by middleware, for example) carry it too. Both integrations read their
+		// state only while an event is being processed.
+		foreach (['securityIntegration', 'sessionIntegration'] as $integration) {
+			if ($this->getContainerBuilder()->hasDefinition($this->prefix($integration))) {
+				$class->getMethod('initialize')->addBody(
+					'if (' . Bootstrap::class . '::isInitialized()) { $this->getService(?)->enrich(); }',
+					[$this->prefix($integration)],
+				);
+			}
+		}
 
 		if (
 			interface_exists(ILogger::class)

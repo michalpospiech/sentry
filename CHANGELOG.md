@@ -6,7 +6,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Upgrade notes
+- **`async_flush` is now off by default.** The SDK sends events synchronously, so the shutdown flush had nothing to speed up, while finishing the response early could let the client read a stale session. Set `async_flush: true` only with a buffering transport; it now closes the session before finishing the response.
+- **The `url` tag no longer contains the query string or fragment.** Saved searches or alerts that match on query parameters in `url` need to be changed.
+- **The `session_id` tag holds a hash of the session ID** (first 16 hex characters of SHA-256), not the ID. Use `SessionIntegration::hashId($id)` to find the events of a known session.
+- **A `before_send` / `before_send_transaction` passed in `options` no longer replaces the package's callback** - it runs after it and receives the already redacted event. Remove any redaction or `drop_environments` workaround you added to your own callback.
+- **Sensitive data is now actually redacted** (see Security). If something you rely on now shows `[Filtered]`, narrow `redact_keys` or rename the field; the sensitive headers listed below are always filtered.
+- In Nette, the security and session integrations are registered when the container initializes instead of in `Application::$onRequest`; the `Nette\Security\User` and `Nette\Http\Session` services are therefore created during `initialize()` (nothing is read from them until an event is processed).
+
+### Security
+- **Redaction never ran.** `before_send` expected `Event::getRequest()` to return an object, but SDK 4 returns an array, so `redact_keys` were never applied. Redaction (new `Redactor` class) now covers request data (nested arrays and raw JSON or form bodies), the query string, the query part of the request URL, cookie values, extra and contexts, matching keys case-insensitively. The `Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Token`, `X-Api-Key` and `Proxy-Authorization` headers are always filtered, whatever `redact_keys` contains. Transactions are redacted too.
+- In Nette, `redact_keys` defaulted to an empty list, so even a working redaction would have had no keys; an empty list now means the default keys.
+- Breadcrumb data was not redacted, so `ApplicationIntegration` sent all presenter parameters (e.g. the `token` of a password reset or activation link) in its `nette.presenter` breadcrumb. Breadcrumb data is now redacted like extra data, including the query part of a `url` value (HTTP breadcrumbs).
+- The `url` tag no longer includes the query string (tags are not redacted, and query strings carry password reset, activation and auth tokens).
+- `SessionIntegration` no longer sends the raw session ID as the `session_id` tag, which would let anyone who can read the event take over the session; it sends a truncated SHA-256 hash.
+
+### Fixed
+- **`async_flush` finished the response before the session was saved.** The shutdown handler called `fastcgi_finish_request()` before PHP wrote the session, so the client's next request could read a stale session (login, CSRF token, OAuth state). The handler now calls `session_write_close()` first and finishes the response at most once per request.
+- **`before_send` from `options` replaced the package's `before_send`**, silently disabling `drop_environments`, redaction and the Tracy panel's list of captured events. The callbacks are now chained: the package's first, then the user's; if either returns `null`, the event is dropped. `before_send_transaction` is chained the same way, so `drop_environments` and redaction now apply to transactions as well.
+- `drop_environments` is compared with the environment reported in events (it used a different fallback, `prod`, when no environment was configured).
+- In Nette, the user context (`securityIntegration`) and the `session_id` tag (`sessionIntegration`) were added only in requests going through `Nette\Application\Application::$onRequest`; requests served without it (an API behind PSR-7 middleware, for example) had none. Both integrations now register lazy event processors when the container initializes and still read the user and the session only when an event is processed.
+
+### Added
+- `require_dsn` option (`Bootstrap::init()` and the Nette extension, default `false`): with `true`, `Bootstrap::init()` throws `MichalPospiech\Sentry\MissingDsnException` when Sentry is enabled but no DSN is configured, instead of silently doing nothing.
+- `Bootstrap::finishRequest()` - closes the session and calls `fastcgi_finish_request()` at most once per request; use it instead of calling `fastcgi_finish_request()` directly.
+- `Config::isEnabled()` and `Config::resolveDsn()`.
+- `SessionIntegration::hashId()`.
+- Documentation: redaction, SDK defaults set by the package (`attach_stacktrace: true`, `error_types: E_ALL`, ...) with how to override them through `options` and how `attach_stacktrace` affects grouping of message events, async flush, chained `before_send`, and context in requests outside Nette Application.
+
 ### Changed
+- `async_flush` defaults to `false` (see Upgrade notes).
 - **Minimum `sentry/sentry` version is now 4.19** (was 4.0). `ConfigurationBuilder` exposes options that older 4.x SDKs reject (`spotlight` since 4.1, `strict_trace_propagation` since 4.12, `before_send_metric` since 4.19); the tests now also run against the lowest allowed dependencies, which revealed this.
 - CI runs PHPStan and tests on PHP 8.2, 8.3 and 8.4, tests with the lowest allowed dependencies on PHP 8.2 and the coding standard on PHP 8.4. After a version bump on master it creates the release tag and publishes a GitHub Release with the matching changelog section.
 - `SentryPanel::getTab()` and `SentryPanel::getPanel()` declare `string` instead of `string|null` (they never returned `null`; `Tracy\IBarPanel` declares no return type).
