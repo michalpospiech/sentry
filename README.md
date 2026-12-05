@@ -10,7 +10,8 @@ If DSN is missing or Sentry is disabled, initialization becomes a safe no-op.
 
 - One unified `Bootstrap::init()` for web + CLI (non-Nette).
 - Common, consistent tags and metadata (`service`, `project`, `stack`, PHP info, git commit, memory limit).
-- **Non-blocking async flush by default** - on PHP-FPM the HTTP response is sent before Sentry flushes, so errors never add latency to the user-facing request.
+- **Redaction of sensitive data** - passwords, tokens, auth headers and cookies in the request, extra data, contexts and breadcrumbs are sent as `[Filtered]`.
+- **Optional async flush** - with a buffering transport on PHP-FPM, the HTTP response (and the session) is finished before Sentry flushes (`async_flush: true`).
 - Configuration via environment variables, with optional per-key overrides in code.
 - Safe `context_provider` hook - never blocks reporting if it throws.
 - `flush()` helper for short-lived processes (CLI jobs, cron, workers).

@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-05
+
 ### Upgrade notes
 - **`async_flush` is now off by default.** The SDK sends events synchronously, so the shutdown flush had nothing to speed up, while finishing the response early could let the client read a stale session. Set `async_flush: true` only with a buffering transport; it now closes the session before finishing the response.
 - **The `url` tag no longer contains the query string or fragment.** Saved searches or alerts that match on query parameters in `url` need to be changed.
@@ -173,6 +175,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - `Bootstrap::setUser()`, `Bootstrap::tag()`, `Bootstrap::flush()` helper methods.
 - `BootstrapTest` and `ConfigTest`.
 
+[3.1.0]: https://github.com/michalpospiech/sentry/releases/tag/3.1.0
 [3.0.1]: https://github.com/michalpospiech/sentry/releases/tag/3.0.1
 [3.0.0]: https://github.com/michalpospiech/sentry/releases/tag/3.0.0
 [2.2.0]: https://bitbucket.org/esportscz/sentry/src/2.2.0
